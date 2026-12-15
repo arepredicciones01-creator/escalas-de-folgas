@@ -22,3 +22,12 @@ Sistema de escalas para confeitaria (Santa Catarina), em um único arquivo HTML.
 ## Usar online (GitHub Pages)
 
 Com o Pages ativado, o sistema abre direto em https://arepredicciones01-creator.github.io/escalas-de-folgas/ — sem baixar nada. Os dados continuam salvos só no navegador de cada aparelho.
+
+## Instalar no celular (iPhone e Android)
+
+Abra o link do GitHub Pages no celular e instale como app:
+
+- **iPhone (Safari)**: toque em **Compartilhar** → **Adicionar à Tela de Início**.
+- **Android (Chrome)**: toque no menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
+
+Depois de instalado, abre em tela cheia, com ícone próprio, e funciona sem internet. Os dados ficam só naquele aparelho: use o **Backup** para passar de um aparelho para outro.
