@@ -4,7 +4,7 @@ Sistema de escalas para confeitaria (Santa Catarina), em um único arquivo HTML.
 
 ## Como baixar e usar
 
-1. Clique em **Code → Download ZIP** (ou baixe só o arquivo `confeitacontrol_sc_sistema_de_escalas_clt.html`).
+1. Clique em **Code → Download ZIP** (ou baixe só o arquivo `index.html`).
 2. Descompacte e abra o arquivo no navegador (duplo clique). A primeira abertura precisa de internet para carregar fontes e estilos.
 3. Use **Backup → Baixar Cópia de Segurança (.JSON)** de vez em quando; se trocar de aparelho ou limpar o navegador, é só importar de volta.
 
@@ -18,3 +18,7 @@ Sistema de escalas para confeitaria (Santa Catarina), em um único arquivo HTML.
 - Exportação em CSV para o contador.
 
 > Os nomes da equipe são exemplos. Edite-os na aba **Equipe**.
+
+## Usar online (GitHub Pages)
+
+Com o Pages ativado, o sistema abre direto em https://arepredicciones01-creator.github.io/escalas-de-folgas/ — sem baixar nada. Os dados continuam salvos só no navegador de cada aparelho.
