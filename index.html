@@ -1312,7 +1312,8 @@
                 class="w-[38px] h-[38px] rounded-lg flex flex-col items-center justify-center leading-none hover:scale-110 hover:shadow-md transition relative ${st.cls}">
                 <span class="text-[12px] font-extrabold">${st.letter}</span>
                 ${isWork ? `<span class="text-[8px] font-semibold opacity-80 mt-0.5">${c.start.slice(0, 2)}h</span>` : ''}
-                $1                ${notesFor(emp.id, formatDateISO(d)).length ? '<span class="absolute top-0 left-0.5 text-[8px] leading-none">📌</span>' : ''}
+                ${c.noInterval && isWork ? '<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-berry-500"></span>' : ''}
+                ${notesFor(emp.id, formatDateISO(d)).length ? '<span class="absolute top-0 left-0.5 text-[8px] leading-none">📌</span>' : ''}
               </button></td>`;
           }).join('');
           const roleCls = emp.role === 'Confitera' ? 'bg-pastry-100 text-pastry-800' : (emp.role === 'CobreFolgas' ? 'bg-purple-100 text-purple-800' : 'bg-pastry-100 text-pastry-600');
