@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConfeitaControl SC — Escalas CLT 5x2 & Banco de Horas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Fraunces"', 'serif']
+          },
+          colors: {
+            pastry: {
+              50: '#FDFBF7', 100: '#FAF4EB', 200: '#F4E7D3', 300: '#E8CEAA', 400: '#D9A76A',
+              500: '#C27D38', 600: '#A45D25', 700: '#83431A', 800: '#5C2D12', 900: '#33190B', 950: '#1F0F06'
+            },
+            sage: {
+              50: '#F4F8F4', 100: '#E7F2E7', 200: '#C7E2C7', 300: '#9CCBA3', 400: '#5FA672',
+              500: '#3F8A57', 600: '#2E6B42', 700: '#225232', 800: '#1B4128', 900: '#143019'
+            },
+            berry: {
+              50: '#FFF5F5', 100: '#FEE8E8', 200: '#FCD2D2', 300: '#F8AAAA', 400: '#EF7676',
+              500: '#D94A4A', 600: '#B92C2C', 700: '#941E1E', 800: '#761B1B', 900: '#5E1717'
+            },
+            twilight: {
+              50: '#F5F5FC', 100: '#EBEBF9', 200: '#D5D5F3', 300: '#B3B3E8', 400: '#8B88DA',
+              500: '#6B66EA', 600: '#4F46E5', 700: '#3B32B3', 800: '#2F298C', 900: '#262370'
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(131, 67, 26, 0.06), 0 2px 8px -1px rgba(131, 67, 26, 0.03)',
+            'warm-lg': '0 10px 30px -5px rgba(92, 45, 18, 0.12), 0 4px 12px -2px rgba(92, 45, 18, 0.06)',
+            'btn': '0 4px 12px -3px rgba(194, 125, 56, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FAF6F0;
+      background-image:
+        radial-gradient(rgba(194, 125, 56, 0.03) 1px, transparent 1px),
+        radial-gradient(rgba(194, 125, 56, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', serif; }
+    button, summary { touch-action: manipulation; }
+    .glass-card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); }
+
+    /* Gaveta del día: slide-over en PC, bottom sheet en celular (transform + opacity = GPU) */
+    @keyframes drawerIn { from { transform: translateX(100%); opacity: .6; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(100%); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeUp { from { transform: translateY(6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .drawer-panel { animation: sheetUp .26s cubic-bezier(.22,.8,.3,1); }
+    @media (min-width: 768px) { .drawer-panel { animation-name: drawerIn; } }
+    .fade-up { animation: fadeUp .2s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .drawer-panel, .fade-up { animation: none; } html { scroll-behavior: auto; } }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-expand { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F5EFE6; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #D9C8B5; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C2AF97; }
+  </style>
+</head>
+<body class="text-pastry-950 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR / HEADER -->
+  <!-- ===================================================================== -->
+  <header class="bg-pastry-900 text-white sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo y Marca -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pastry-400 to-pastry-600 flex items-center justify-center shadow-lg text-pastry-900 font-extrabold text-lg">
+          <i class="fa-solid fa-cake-candles"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight flex items-center gap-2">
+            ConfeitaControl <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-pastry-500/20 text-pastry-300 border border-pastry-500/30">SC · CLT 5x2</span>
+          </h1>
+          <p class="text-[11px] text-pastry-400 hidden sm:block">Operação 05:00–00:00 · Florianópolis / Santa Catarina · 100% Local (offline)</p>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas Globales -->
+      <div class="flex items-center gap-2">
+        <button onclick="app.openImprevistoModal()" class="bg-berry-600 hover:bg-berry-500 active:scale-95 transition text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-bolt"></i>
+          <span class="hidden sm:inline">Imprevisto Rápido</span>
+          <span class="sm:hidden">SOS</span>
+        </button>
+        <div class="flex items-center gap-1">
+          <span id="save-indicator" class="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-sage-300 mr-1"></span>
+          <button id="undo-btn" onclick="app.undo()" title="Desfazer (Ctrl+Z)" class="bg-pastry-900 hover:bg-pastry-800 border border-pastry-800 text-pastry-200 hover:text-white p-2 w-9 h-9 rounded-xl transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button id="redo-btn" onclick="app.redo()" title="Refazer (Ctrl+Y)" class="bg-pastry-900 hover:bg-pastry-800 border border-pastry-800 text-pastry-200 hover:text-white p-2 w-9 h-9 rounded-xl transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+<button onclick="app.exportCSV()" title="Exportar para o Contador (Excel/CSV)" class="bg-pastry-800 hover:bg-pastry-700 border border-pastry-700 text-pastry-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl flex items-center gap-2 transition">
+          <i class="fa-solid fa-file-excel text-sage-400"></i>
+          <span class="hidden md:inline">CSV Contador</span>
+        </button>
+        <button onclick="app.openBackupModal()" title="Backup Local JSON" class="bg-pastry-800 hover:bg-pastry-700 border border-pastry-700 text-pastry-200 text-xs sm:text-sm font-medium p-2 sm:px-3 sm:py-2 rounded-xl flex items-center gap-2 transition">
+          <i class="fa-solid fa-shield-halved text-sky-400"></i>
+          <span class="hidden lg:inline">Backup</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación por Pestañas -->
+    <nav class="bg-pastry-800/90 border-t border-pastry-700/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 sm:gap-2 py-2">
+        <button data-tab="mes" onclick="app.switchTab('mes')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-calendar-days"></i> Escala 30 Dias
+        </button>
+        <button data-tab="escala" onclick="app.switchTab('escala')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-calendar-week"></i> Detalhe Semanal
+        </button>
+        <button data-tab="asistente" onclick="app.switchTab('asistente')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Assistente Inteligente
+        </button>
+        <button data-tab="banco" onclick="app.switchTab('banco')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left"></i> Banco de Horas & Noturno
+        </button>
+        <button data-tab="equipo" onclick="app.switchTab('equipo')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-users-gear"></i> Equipe (5+2) & Feriados
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 print-expand">
+
+    <!-- BARRA DE COMANDOS INTELIGENTE (texto livre) -->
+    <section id="cmd-bar" class="no-print mb-5">
+      <div class="bg-white rounded-2xl shadow-soft border border-pastry-200/70 p-3">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-pastry-100 text-pastry-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+          <input id="cmd-input" type="text" autocomplete="off" spellcheck="false"
+            placeholder="Escreva e eu organizo: &quot;Lucas folga dia 24, compensa dia 31 manhã&quot;"
+            onkeydown="app.cmdKey(event)" oninput="app.cmdSuggest()"
+            class="flex-1 min-w-0 bg-transparent outline-none text-sm px-1 py-2 text-pastry-900 placeholder:text-pastry-400" />
+          <button onclick="app.cmdRun()" class="shrink-0 bg-pastry-600 hover:bg-pastry-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-btn transition">Interpretar</button>
+        </div>
+        <div id="cmd-suggest" class="hidden flex-wrap gap-1.5 mt-2"></div>
+        <div id="cmd-preview" class="hidden mt-3"></div>
+        <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-pastry-500">
+          <span class="font-semibold">Exemplos:</span>
+          <button onclick="app.cmdExample(this)" class="px-2 py-1 rounded-lg bg-pastry-50 hover:bg-pastry-100 border border-pastry-200/70 transition">Denise falta amanhã</button>
+          <button onclick="app.cmdExample(this)" class="px-2 py-1 rounded-lg bg-pastry-50 hover:bg-pastry-100 border border-pastry-200/70 transition">Lucas folga dia 24, compensa dia 31 manhã</button>
+          <button onclick="app.cmdExample(this)" class="px-2 py-1 rounded-lg bg-pastry-50 hover:bg-pastry-100 border border-pastry-200/70 transition">João troca folga dia 25 para dia 27</button>
+          <span class="hidden sm:inline text-pastry-400">· use @nome para escolher entre nomes parecidos</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs RESUMEN SUPERIORES -->
+    <section id="kpi-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 no-print">
+      <!-- Se renderiza dinámicamente -->
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PESTAÑA 1: ESCALA SEMANAL 5x2 -->
+    <!-- ================================================================= -->
+    <!-- PESTAÑA 0: ESCALA 30 DÍAS (VISTA PRINCIPAL) -->
+    <section id="tab-mes" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-pastry-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="app.shiftRange(-30)" class="px-3 py-2 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 text-xs font-semibold transition" title="30 dias antes"><i class="fa-solid fa-angles-left"></i> 30d</button>
+          <button onclick="app.shiftRange(-7)" class="p-2.5 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 transition" title="1 semana antes"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="px-3 py-1.5 rounded-xl bg-pastry-50 border border-pastry-200 text-center min-w-[230px]">
+            <div id="range-label" class="text-sm font-bold text-pastry-800">—</div>
+            <div class="text-[11px] text-pastry-500 font-medium">Período de 30 dias</div>
+          </div>
+          <button onclick="app.shiftRange(7)" class="p-2.5 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 transition" title="1 semana depois"><i class="fa-solid fa-chevron-right"></i></button>
+          <button onclick="app.shiftRange(30)" class="px-3 py-2 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 text-xs font-semibold transition" title="30 dias depois">30d <i class="fa-solid fa-angles-right"></i></button>
+          <button onclick="app.goToday30()" class="px-3 py-2 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-900 text-xs font-bold transition">A partir de hoje</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="app.regenerateRange()" class="bg-pastry-500 hover:bg-pastry-600 active:scale-95 text-pastry-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-gears"></i> Recalcular 30 dias
+          </button>
+          <button onclick="window.print()" class="bg-pastry-100 hover:bg-pastry-200 text-pastry-700 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Imprimir
+          </button>
+        </div>
+      </div>
+
+      <div id="month-audit"></div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-pastry-200 overflow-hidden print-card">
+        <div class="px-4 py-3 border-b border-pastry-100 bg-pastry-50/70 space-y-2">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-pastry-700">
+            <span class="font-bold text-pastry-900 flex items-center gap-1"><i class="fa-solid fa-circle-info text-pastry-500"></i> Como ler:</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-[10px] flex items-center justify-center">M</span> Manhã (entra antes das 12h)</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-extrabold text-[10px] flex items-center justify-center">T</span> Tarde (12h–15h)</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-twilight-50 border border-twilight-200 text-twilight-700 font-extrabold text-[10px] flex items-center justify-center">C</span> Fechamento (depois das 15h)</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-sage-100 text-sage-700 border border-sage-200 font-extrabold text-[10px] flex items-center justify-center">F</span> Folga</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-berry-600 text-white font-extrabold text-[10px] flex items-center justify-center">X</span> Falta</span>
+            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-pastry-100 border-2 border-purple-500 text-[10px]"></span> Cobrindo / compensando</span>
+            <span class="flex items-center gap-1.5">📌 Nota fixada</span>
+            <span class="flex items-center gap-1.5"><span class="text-berry-600 font-bold">★</span> Feriado</span>
+          </div>
+          <p class="text-xs text-pastry-500 no-print">O número pequeno é a hora de entrada. Toque em qualquer turno para abrir o dia (turno, notas e compensações). Linhas grossas separam as semanas.</p>
+        </div>
+        <div class="hidden md:block print:block overflow-x-auto">
+          <table id="month-table" class="border-collapse text-left w-full"></table>
+        </div>
+        <div id="month-cards" class="md:hidden print:hidden flex gap-3 overflow-x-auto snap-x snap-mandatory p-3 scroll-smooth"></div>
+      </div>
+    </section>
+
+    <section id="tab-escala" class="tab-panel hidden space-y-5">
+      <!-- Barra de Controles de Semana -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-pastry-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="app.changeWeek(-1)" class="p-2.5 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 transition" title="Semana anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="px-3 py-1.5 rounded-xl bg-pastry-50 border border-pastry-200 text-center min-w-[210px]">
+            <div id="week-range-label" class="text-sm font-bold text-pastry-800">Carregando semana...</div>
+            <div id="week-cycle-label" class="text-[11px] text-pastry-500 font-medium">Ciclo de Domingos</div>
+          </div>
+          <button onclick="app.changeWeek(1)" class="p-2.5 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 transition" title="Próxima semana">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button onclick="app.goToCurrentWeek()" class="px-3 py-2 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 text-xs font-semibold transition">
+            Hoje
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="app.autoGenerateCurrentWeek()" class="bg-pastry-500 hover:bg-pastry-600 active:scale-95 text-pastry-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-gears"></i> Recalcular Escala Automática 5x2
+          </button>
+          <button onclick="window.print()" class="bg-pastry-100 hover:bg-pastry-200 text-pastry-700 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Imprimir Cozinha
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel de Auditoría CLT en Vivo -->
+      <div id="clt-audit-panel" class="rounded-2xl p-4 border transition-all">
+        <!-- Renderizado dinámico de alertas o estado OK -->
+      </div>
+
+      <!-- Grilla Semanal Interactiva -->
+      <div class="bg-white rounded-2xl shadow-sm border border-pastry-200 overflow-hidden print-card">
+        <div class="px-4 py-3 border-b border-pastry-100 flex flex-wrap items-center justify-between gap-2 bg-pastry-50/70">
+          <div>
+            <h2 class="text-sm font-bold text-pastry-800 flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-pastry-500"></i> Grade Operacional Semanal (05:00 – 00:00)
+            </h2>
+            <p class="text-xs text-pastry-500 no-print">Toque em qualquer célula para trocar o turno, definir FOLGA, registrar falta ou marcar trabalho sem intervalo.</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-pastry-600 flex-wrap">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sage-500"></span> FOLGA (DSR)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-twilight-500"></span> Turno Noite (Adic. 20%)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pastry-500"></span> Cobre-Folgas</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-berry-500"></span> Alerta CLT / Falta</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[820px]">
+            <thead id="schedule-thead" class="bg-pastry-100/80 text-pastry-600 text-xs uppercase tracking-wider">
+              <!-- Días de la semana -->
+            </thead>
+            <tbody id="schedule-tbody" class="divide-y divide-pastry-100 text-sm">
+              <!-- Filas de empleados -->
+            </tbody>
+            <tfoot id="schedule-tfoot" class="bg-pastry-50 border-t border-pastry-200 text-xs">
+              <!-- Cobertura diaria -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PESTAÑA 2: ASISTENTE INTELIGENTE DE IMPREVISTOS -->
+    <!-- ================================================================= -->
+    <section id="tab-asistente" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Columna Izquierda: Selector de Situación -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-pastry-200 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-pastry-100 text-pastry-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-pastry-800">Assistente de Decisões CLT</h2>
+              <p class="text-xs text-pastry-500">Avaliação automática conforme suas regras e descansos legais.</p>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div>
+              <label class="block text-xs font-semibold text-pastry-600 mb-1">1. O que aconteceu na confeitaria?</label>
+              <select id="assist-type" onchange="app.renderAssistantEvaluation()" class="w-full rounded-xl border border-pastry-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-pastry-500 focus:border-pastry-500 outline-none">
+                <option value="ausencia">Funcionário faltou / Atestado médico</option>
+                <option value="cambio_folga">Pedido de troca de FOLGA</option>
+                <option value="sin_intervalo">Turno corrido sem intervalo de 1h (Art. 71)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-pastry-600 mb-1">2. Funcionário envolvido</label>
+              <select id="assist-emp" onchange="app.renderAssistantEvaluation()" class="w-full rounded-xl border border-pastry-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-pastry-500 outline-none">
+                <!-- Llenado dinámico -->
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-pastry-600 mb-1">3. Dia da semana</label>
+              <select id="assist-day" onchange="app.renderAssistantEvaluation()" class="w-full rounded-xl border border-pastry-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-pastry-500 outline-none">
+                <!-- Llenado dinámico -->
+              </select>
+            </div>
+
+            <button onclick="app.renderAssistantEvaluation()" class="w-full bg-pastry-900 hover:bg-pastry-800 text-white font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> Avaliar Melhor Solução
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Recomendaciones del Motor -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-pastry-200 flex flex-col">
+          <h3 class="text-sm font-bold text-pastry-800 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-pastry-500"></i> Diagnóstico e Opções Recomendadas
+          </h3>
+          <div id="assist-results" class="flex-1 space-y-3">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PESTAÑA 3: BANCO DE HORAS Y ADICIONAL NOCTURNO -->
+    <!-- ================================================================= -->
+    <section id="tab-banco" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Saldos por empleado -->
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-pastry-200 overflow-hidden">
+          <div class="p-4 border-b border-pastry-100 flex flex-wrap items-center justify-between gap-2 bg-pastry-50/70">
+            <div>
+              <h2 class="text-sm font-bold text-pastry-800">Situação do Banco de Horas (Prazo CLT: 6 meses)</h2>
+              <p class="text-xs text-pastry-500">Inclui cálculo automático da hora noturna reduzida (52m30s) entre 22:00 e 05:00.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead class="bg-pastry-100/80 text-pastry-600 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Funcionário</th>
+                  <th class="px-4 py-3">Saldo do Banco</th>
+                  <th class="px-4 py-3">Horas Not. (Sem.)</th>
+                  <th class="px-4 py-3">Vencimento</th>
+                  <th class="px-4 py-3 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="banco-tbody" class="divide-y divide-pastry-100 text-sm">
+                <!-- Dinámico -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Registro rápido de movimiento -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-pastry-200 space-y-4">
+          <h3 class="text-sm font-bold text-pastry-800 flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle text-sage-600"></i> Registrar Movimento no Banco
+          </h3>
+          <form id="banco-form" onsubmit="app.handleBankSubmit(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-pastry-600 mb-1">Funcionário</label>
+              <select id="bank-emp" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-pastry-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-pastry-600 mb-1">Tipo de Movimento</label>
+              <select id="bank-type" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-pastry-500">
+                <option value="extra_50">Hora Extra Normal (+50% / 1:1 Banco)</option>
+                <option value="extra_100">Feriado / Domingo Trabalhado (+100% Dobro)</option>
+                <option value="no_interval">Sem Intervalo Intrajornada (+60 min Art. 71)</option>
+                <option value="compensa">Compensação / Saída antecipada (- horas)</option>
+                <option value="atraso">Atraso / Falta injustificada (- horas)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-pastry-600 mb-1">Minutos</label>
+                <input id="bank-minutes" type="number" min="5" max="720" value="60" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-pastry-600 mb-1">Data</label>
+                <input id="bank-date" type="date" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-pastry-600 mb-1">Motivo / Observação</label>
+              <input id="bank-note" type="text" placeholder="Ex: Ficou fechando pedido grande" class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500" />
+            </div>
+            <button type="submit" class="w-full bg-sage-600 hover:bg-sage-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+              Salvar no Banco de Horas
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Historial de Movimientos -->
+      <div class="bg-white rounded-2xl shadow-sm border border-pastry-200 overflow-hidden">
+        <div class="p-4 border-b border-pastry-100 bg-pastry-50/70">
+          <h3 class="text-sm font-bold text-pastry-800">Histórico Recente de Movimentos</h3>
+        </div>
+        <div id="banco-history" class="divide-y divide-pastry-100 max-h-72 overflow-y-auto text-sm">
+          <!-- Dinámico -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PESTAÑA 4: EQUIPO (5+2) Y FERIADOS SC -->
+    <!-- ================================================================= -->
+    <section id="tab-equipo" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Lista de Equipo -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-pastry-200 overflow-hidden">
+          <div class="p-4 border-b border-pastry-100 flex items-center justify-between bg-pastry-50/70">
+            <div>
+              <h2 class="text-sm font-bold text-pastry-800">Equipe da Confeitaria (5 Ativos + 2 a Caminho)</h2>
+              <p class="text-xs text-pastry-500">Ative as 2 novas contratações quando entrarem para o sistema recalcular toda a escala.</p>
+            </div>
+            <button onclick="app.openEmployeeModal()" class="bg-pastry-900 hover:bg-pastry-800 text-white text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user-plus"></i> Adicionar
+            </button>
+          </div>
+          <div id="team-list" class="divide-y divide-pastry-100">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+        <!-- Calendario de Feriados Brasil / SC / Florianópolis -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-pastry-200 overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-pastry-100 bg-pastry-50/70 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-pastry-800">Feriados CLT (Brasil · SC · Floripa)</h2>
+              <p class="text-xs text-pastry-500">Aplicam adicional de 100% se o local abrir.</p>
+            </div>
+            <button onclick="app.openHolidayModal()" class="bg-pastry-100 hover:bg-pastry-200 text-pastry-800 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+              + Feriado
+            </button>
+          </div>
+          <div id="holidays-list" class="divide-y divide-pastry-100 max-h-[460px] overflow-y-auto text-sm">
+            <!-- Dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES (SIN alert() NI confirm()) -->
+  <!-- ===================================================================== -->
+
+  <!-- Gaveta do dia: painel lateral no PC, gaveta inferior no celular -->
+  <div id="cell-modal" class="fixed inset-0 bg-pastry-950/50 backdrop-blur-sm z-50 hidden justify-end items-end md:items-stretch" onclick="if(event.target===this)app.closeModal('cell-modal')">
+    <div class="drawer-panel bg-white shadow-warm-lg w-full md:w-[440px] max-h-[92vh] md:max-h-none md:h-full rounded-t-3xl md:rounded-none overflow-y-auto border-t md:border-t-0 md:border-l border-pastry-200">
+      <div class="md:hidden flex justify-center pt-2 bg-pastry-950 rounded-t-3xl"><span class="w-10 h-1.5 rounded-full bg-pastry-700"></span></div>
+      <div class="px-5 py-4 bg-pastry-950 text-white flex items-center justify-between sticky top-0 z-10">
+        <div class="min-w-0">
+          <h3 id="cell-modal-title" class="text-sm sm:text-base font-serif font-bold truncate">Editar Turno</h3>
+          <p id="cell-modal-sub" class="text-xs text-pastry-300"></p>
+        </div>
+        <button onclick="app.closeModal('cell-modal')" class="text-pastry-400 hover:text-white p-1" title="Fechar"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Notas fixadas / ledger de compensações -->
+        <section>
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-pastry-500 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-thumbtack"></i> Notas fixadas e compensações</h4>
+          <div id="drawer-notes" class="space-y-2"></div>
+          <details class="mt-3">
+            <summary class="cursor-pointer text-xs font-bold text-pastry-600 hover:text-pastry-800">+ Fixar nova nota neste dia</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="note-text" rows="2" placeholder="Ex: Tirou folga hoje; devolve dia 31 no turno da manhã" class="w-full rounded-xl border border-pastry-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500 text-pastry-900"></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="note-kind" class="rounded-xl border border-pastry-200 px-3 py-2 text-xs bg-white text-pastry-900">
+                  <option value="comp">Compensação (pendente)</option>
+                  <option value="acordo">Acordo</option>
+                  <option value="info">Anotação</option>
+                </select>
+                <input id="note-link" type="date" title="Dia vinculado (opcional)" class="rounded-xl border border-pastry-200 px-3 py-2 text-xs text-pastry-900" />
+              </div>
+              <button onclick="app.addNote()" class="w-full py-2 rounded-xl text-xs font-bold bg-pastry-100 hover:bg-pastry-200 text-pastry-800 transition"><i class="fa-solid fa-thumbtack"></i> Fixar nota</button>
+            </div>
+          </details>
+        </section>
+
+        <!-- Turno do dia -->
+        <section class="space-y-4 border-t border-pastry-100 pt-4">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-pastry-500 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Turno do dia</h4>
+          <div>
+            <label class="block text-xs font-bold text-pastry-700 mb-2">Situação do Dia</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="app.setCellModalStatus('WORK')" data-status="WORK" class="cell-status-btn py-2 px-3 rounded-xl border text-xs font-bold transition">Trabalho Normal</button>
+              <button type="button" onclick="app.setCellModalStatus('FOLGA')" data-status="FOLGA" class="cell-status-btn py-2 px-3 rounded-xl border text-xs font-bold transition">FOLGA (DSR)</button>
+              <button type="button" onclick="app.setCellModalStatus('ABSENT')" data-status="ABSENT" class="cell-status-btn py-2 px-3 rounded-xl border text-xs font-bold transition">Falta / Licença</button>
+              <button type="button" onclick="app.setCellModalStatus('COVER')" data-status="COVER" class="cell-status-btn py-2 px-3 rounded-xl border text-xs font-bold transition">Cobertura / Compensação</button>
+            </div>
+          </div>
+
+          <div id="cell-time-fields" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-pastry-700 mb-1">Entrada</label>
+                <input id="cell-start" type="time" class="w-full rounded-xl border border-pastry-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500 text-pastry-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-pastry-700 mb-1">Saída</label>
+                <input id="cell-end" type="time" class="w-full rounded-xl border border-pastry-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500 text-pastry-900" />
+              </div>
+            </div>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-pastry-50 border border-pastry-200 cursor-pointer">
+              <input id="cell-no-interval" type="checkbox" class="mt-0.5 rounded text-pastry-600 focus:ring-pastry-500" />
+              <span class="text-xs text-pastry-900 leading-snug">
+                <strong>Jornada corrida sem intervalo de 1h</strong><br>
+                <span class="text-pastry-600 text-[11px]">Registra alerta Art. 71 CLT e permite somar +60 min ao Banco de Horas.</span>
+              </span>
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-pastry-700 mb-1">Observação (Opcional)</label>
+            <input id="cell-note" type="text" placeholder="Ex: Cobrindo a Denise / Feriado" class="w-full rounded-xl border border-pastry-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500 text-pastry-900" />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button onclick="app.closeModal('cell-modal')" class="px-4 py-2 rounded-xl text-xs font-bold text-pastry-600 hover:bg-pastry-50 transition">Fechar</button>
+            <button onclick="app.saveCellModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-pastry-900 hover:bg-pastry-800 text-white transition shadow-sm">Aplicar turno</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Agregar/Editar Empleado -->
+  <div id="emp-modal" class="fixed inset-0 bg-pastry-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-pastry-900 text-white flex items-center justify-between">
+        <h3 id="emp-modal-title" class="text-sm font-bold">Funcionário</h3>
+        <button onclick="app.closeModal('emp-modal')" class="text-pastry-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="app.saveEmployeeModal(event)" class="p-5 space-y-3">
+        <input type="hidden" id="emp-id" />
+        <div>
+          <label class="block text-xs font-semibold text-pastry-600 mb-1">Nome</label>
+          <input id="emp-name" type="text" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-pastry-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-pastry-600 mb-1">Função</label>
+            <select id="emp-role" class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm bg-white">
+              <option value="Confitera">Confeiteira / Produção</option>
+              <option value="Panadero">Auxiliar / Padeiro</option>
+              <option value="Atencion">Atendimento / Fechamento</option>
+              <option value="CobreFolgas">Cobre-Folgas (Curinga)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-pastry-600 mb-1">Gênero (Regra Domingo)</label>
+            <select id="emp-gender" class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm bg-white">
+              <option value="F">Mulher (1 Dom sim / 1 não)</option>
+              <option value="M">Homem (1 Dom por mês)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-pastry-600 mb-1">Entrada Base</label>
+            <input id="emp-start" type="time" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-pastry-600 mb-1">Saída Base</label>
+            <input id="emp-end" type="time" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+          <input id="emp-active" type="checkbox" class="rounded text-pastry-600" />
+          <span class="text-xs font-semibold text-pastry-700">Ativo na escala atual (desmarque se estiver "A caminho")</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="app.closeModal('emp-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-pastry-600 hover:bg-pastry-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-pastry-500 hover:bg-pastry-600 text-pastry-950">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Feriado -->
+  <div id="holiday-modal" class="fixed inset-0 bg-pastry-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 bg-pastry-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Adicionar Feriado</h3>
+        <button onclick="app.closeModal('holiday-modal')" class="text-pastry-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="app.saveHolidayModal(event)" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-pastry-600 mb-1">Data</label>
+          <input id="hol-date" type="date" required class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-pastry-600 mb-1">Nome do Feriado</label>
+          <input id="hol-name" type="text" required placeholder="Ex: Feriado Municipal" class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-pastry-600 mb-1">Âmbito</label>
+          <select id="hol-scope" class="w-full rounded-xl border border-pastry-300 px-3 py-2 text-sm bg-white">
+            <option value="Municipal">Municipal (SC)</option>
+            <option value="Estadual">Estadual (SC)</option>
+            <option value="Nacional">Nacional (Brasil)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="app.closeModal('holiday-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-pastry-600 hover:bg-pastry-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-pastry-900 text-white">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Respaldo JSON -->
+  <div id="backup-modal" class="fixed inset-0 bg-pastry-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-pastry-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-shield-halved text-sky-400"></i> Backup Local</h3>
+        <button onclick="app.closeModal('backup-modal')" class="text-pastry-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-pastry-600 leading-relaxed">
+          Todos os seus dados são salvos automaticamente neste dispositivo, sem depender da internet. Você pode baixar uma cópia de segurança ou restaurar um arquivo anterior.
+        </p>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button onclick="app.exportJSON()" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-download"></i> Baixar Cópia de Segurança (.JSON)
+          </button>
+          <label class="w-full py-2.5 px-4 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+            <i class="fa-solid fa-upload"></i> Importar Cópia de Segurança (.JSON)
+            <input type="file" accept=".json" onchange="app.importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="app.resetDemoData()" class="w-full py-2 px-4 rounded-xl border border-berry-200 text-berry-600 hover:bg-berry-50 font-semibold text-xs transition mt-2">
+            Restaurar Dados Iniciais de Fábrica
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR JAVASCRIPT: REGLAS CLT, ALGORITMO 5x2, BANCO DE HORAS Y UI -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'confeitacontrol_sc_v1';
+      const DAY_NAMES = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const ROLE_LABELS = { Confitera: 'Confeiteira', Panadero: 'Padeiro(a)', Atencion: 'Atendimento', CobreFolgas: 'Cobre-Folgas' };
+      const roleLabel = r => ROLE_LABELS[r] || r;
+      const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+      /**
+       * Feriados oficiales precargados (Brasil + Santa Catarina + Florianópolis) 2026-2027
+       */
+      const DEFAULT_HOLIDAYS = [
+        { date: '2026-01-01', name: 'Confraternização Universal', scope: 'Nacional' },
+        { date: '2026-02-17', name: 'Carnaval (Ponto Facultativo/CCT)', scope: 'Nacional' },
+        { date: '2026-03-23', name: 'Aniversário de Florianópolis', scope: 'Municipal' },
+        { date: '2026-04-03', name: 'Sexta-Feira Santa', scope: 'Nacional' },
+        { date: '2026-04-21', name: 'Tiradentes', scope: 'Nacional' },
+        { date: '2026-05-01', name: 'Dia do Trabalho', scope: 'Nacional' },
+        { date: '2026-06-04', name: 'Corpus Christi', scope: 'Municipal' },
+        { date: '2026-08-11', name: 'Dia de Santa Catarina (Lei SC)', scope: 'Estadual' },
+        { date: '2026-09-07', name: 'Independência do Brasil', scope: 'Nacional' },
+        { date: '2026-10-12', name: 'Nossa Senhora Aparecida', scope: 'Nacional' },
+        { date: '2026-11-02', name: 'Finados', scope: 'Nacional' },
+        { date: '2026-11-15', name: 'Proclamação da República', scope: 'Nacional' },
+        { date: '2026-11-20', name: 'Dia da Consciência Negra', scope: 'Nacional' },
+        { date: '2026-12-25', name: 'Natal', scope: 'Nacional' },
+        { date: '2027-01-01', name: 'Confraternização Universal', scope: 'Nacional' },
+        { date: '2027-02-09', name: 'Carnaval (Ponto Facultativo/CCT)', scope: 'Nacional' },
+        { date: '2027-03-23', name: 'Aniversário de Florianópolis', scope: 'Municipal' },
+        { date: '2027-03-26', name: 'Sexta-Feira Santa', scope: 'Nacional' },
+        { date: '2027-04-21', name: 'Tiradentes', scope: 'Nacional' },
+        { date: '2027-05-01', name: 'Dia do Trabalho', scope: 'Nacional' }
+      ];
+
+      /**
+       * Equipo inicial basado exactamente en el contexto real de la confitería
+       */
+      const DEFAULT_EMPLOYEES = [
+        { id: 'emp_1', name: 'Chefe Confeiteira (Você)', role: 'Confitera', gender: 'F', start: '05:00', end: '13:00', active: true, bankMinutes: 180, noIntervalDefault: true, sundayGroup: 0 },
+        { id: 'emp_2', name: 'Denise', role: 'Confitera', gender: 'F', start: '05:00', end: '13:00', active: true, bankMinutes: 120, noIntervalDefault: true, sundayGroup: 1 },
+        { id: 'emp_3', name: 'Tomás', role: 'Panadero', gender: 'M', start: '08:00', end: '16:00', active: true, bankMinutes: 60, noIntervalDefault: false, sundayGroup: 0 },
+        { id: 'emp_4', name: 'João', role: 'Atencion', gender: 'M', start: '14:00', end: '22:00', active: true, bankMinutes: -30, noIntervalDefault: false, sundayGroup: 1 },
+        { id: 'emp_5', name: 'Lucas (Cobre-Folgas)', role: 'CobreFolgas', gender: 'M', start: '16:00', end: '00:00', active: true, bankMinutes: 90, noIntervalDefault: false, sundayGroup: 2 },
+        { id: 'emp_6', name: 'Ingresso 1 (Fechamento Noite)', role: 'Atencion', gender: 'F', start: '16:00', end: '00:00', active: false, bankMinutes: 0, noIntervalDefault: false, sundayGroup: 0 },
+        { id: 'emp_7', name: 'Ingresso 2 (Reforço Tarde)', role: 'Atencion', gender: 'M', start: '15:00', end: '23:00', active: false, bankMinutes: 0, noIntervalDefault: false, sundayGroup: 3 }
+      ];
+
+      // =======================================================================
+      // UTILIDADES DE FECHA Y HORA
+      // =======================================================================
+      function getMonday(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = d.getDay(); // 0=Dom, 1=Lun
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        return new Date(d.setDate(diff));
+      }
+
+      function formatDateISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(date, days) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+        return d;
+      }
+
+      function getWeekNumber(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      }
+
+      /** Convierte "HH:MM" a minutos desde medianoche. "00:00" como fin se trata como 1440 */
+      function timeToMin(str, isEnd = false) {
+        if (!str) return 0;
+        const [h, m] = str.split(':').map(Number);
+        if (isEnd && h === 0 && m === 0) return 1440;
+        return h * 60 + m;
+      }
+
+      /** Calcula minutos de descanso entre fin del día anterior e inicio del día actual */
+      function calcRestHours(prevEndStr, currStartStr) {
+        const prevEnd = timeToMin(prevEndStr, true);
+        const currStart = timeToMin(currStartStr, false);
+        const restMin = (1440 - prevEnd) + currStart;
+        return restMin / 60;
+      }
+
+      /**
+       * Calcula minutos trabajados en franja nocturna CLT (22:00 a 05:00)
+       * y devuelve { clockNightMin, cltReducedNightMin } (factor 60 / 52.5 = 1.142857)
+       */
+      function calcNightMinutes(startStr, endStr) {
+        const s = timeToMin(startStr, false);
+        let e = timeToMin(endStr, true);
+        if (e <= s) e += 1440; // cruza medianoche
+
+        let nightMin = 0;
+        for (let m = s; m < e; m++) {
+          const mod = m % 1440;
+          if (mod >= 1320 || mod < 300) { // >= 22:00 o < 05:00
+            nightMin++;
+          }
+        }
+        return {
+          clockNightMin: nightMin,
+          cltReducedNightMin: Math.round(nightMin * (60 / 52.5))
+        };
+      }
+
+      function formatMinutes(totalMin, showSign = true) {
+        const sign = totalMin < 0 ? '-' : (showSign && totalMin > 0 ? '+' : '');
+        const abs = Math.abs(Math.round(totalMin));
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        return `${sign}${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+      }
+
+      // =======================================================================
+      // ESTADO GLOBAL DE LA APLICACIÓN
+      // =======================================================================
+      const state = {
+        employees: [],
+        holidays: [],
+        schedules: {}, // clave: "YYYY-MM-DD" (lunes de la semana) -> { empId: [7 objetos día] }
+        bankLogs: [],
+        notes: [],
+        currentWeekStart: getMonday(new Date()),
+        activeTab: 'mes',
+        rangeStart: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()),
+        editingCell: null // { empId, dayIdx, status }
+      };
+
+      // =======================================================================
+      // PERSISTENCIA LOCAL-FIRST
+      // =======================================================================
+      function loadState() {
+        state.notes = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.employees = parsed.employees || JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+            state.holidays = parsed.holidays || JSON.parse(JSON.stringify(DEFAULT_HOLIDAYS));
+            state.schedules = parsed.schedules || {};
+            state.bankLogs = parsed.bankLogs || [];
+            state.notes = parsed.notes || [];
+            const OLD = { 'Jefa Confitera (Vos)': 'Chefe Confeiteira (Você)', 'Ingreso 1 (Cierre Noche)': 'Ingresso 1 (Fechamento Noite)', 'Ingreso 2 (Refuerzo Tarde)': 'Ingresso 2 (Reforço Tarde)' };
+            state.employees.forEach(e => { if (OLD[e.name]) e.name = OLD[e.name]; });
+            state.bankLogs.forEach(l => { if (OLD[l.empName]) l.empName = OLD[l.empName]; });
+          } else {
+            state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+            state.holidays = JSON.parse(JSON.stringify(DEFAULT_HOLIDAYS));
+            state.schedules = {};
+            state.bankLogs = [
+              { id: 'log_1', date: formatDateISO(new Date()), empId: 'emp_1', empName: 'Chefe Confeiteira (Você)', type: 'no_interval', minutes: 60, note: 'Produção corrida manhã (Art. 71)' },
+              { id: 'log_2', date: formatDateISO(new Date()), empId: 'emp_2', empName: 'Denise', type: 'no_interval', minutes: 60, note: 'Produção corrida manhã (Art. 71)' }
+            ];
+            saveState(true);
+          }
+        } catch (err) {
+          console.error('Error cargando localStorage:', err);
+          state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+          state.holidays = JSON.parse(JSON.stringify(DEFAULT_HOLIDAYS));
+        }
+      }
+
+      // ---- Auto-save com debounce (~300 ms) + histórico Desfazer/Refazer
+      let saveTimer = null;
+      let lastSnapshot = null;
+      const undoStack = [];
+      const redoStack = [];
+      const HISTORY_MAX = 60;
+
+      function serializeState() {
+        return JSON.stringify({
+          employees: state.employees,
+          holidays: state.holidays,
+          schedules: state.schedules,
+          bankLogs: state.bankLogs,
+          notes: state.notes
+        });
+      }
+
+      function setSaveIndicator(saved) {
+        const el = document.getElementById('save-indicator');
+        if (!el) return;
+        el.innerHTML = saved
+          ? '<i class="fa-solid fa-circle-check"></i> Salvo'
+          : '<i class="fa-solid fa-circle-notch fa-spin"></i> Salvando…';
+        el.classList.toggle('text-sage-300', saved);
+        el.classList.toggle('text-pastry-300', !saved);
+      }
+
+      function persistNow() {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        try {
+          localStorage.setItem(STORAGE_KEY, serializeState());
+          setSaveIndicator(true);
+        } catch (err) {
+          showToast('Erro ao salvar na memória local.', 'error');
+        }
+      }
+
+      function schedulePersist() {
+        setSaveIndicator(false);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistNow, 300);
+      }
+
+      /** Guarda o estado. silent=true: mudança automática (não entra no histórico de Desfazer). */
+      function saveState(silent) {
+        const snap = serializeState();
+        if (lastSnapshot === null) lastSnapshot = snap;
+        if (snap !== lastSnapshot) {
+          if (!silent) {
+            undoStack.push(lastSnapshot);
+            if (undoStack.length > HISTORY_MAX) undoStack.shift();
+            redoStack.length = 0;
+          }
+          lastSnapshot = snap;
+        }
+        schedulePersist();
+        updateUndoButtons();
+      }
+
+      function initHistory() {
+        lastSnapshot = serializeState();
+        undoStack.length = 0;
+        redoStack.length = 0;
+        updateUndoButtons();
+      }
+
+      function applySnapshot(snap) {
+        const p = JSON.parse(snap);
+        state.employees = p.employees || [];
+        state.holidays = p.holidays || [];
+        state.schedules = p.schedules || {};
+        state.bankLogs = p.bankLogs || [];
+        state.notes = p.notes || [];
+        lastSnapshot = snap;
+      }
+
+      function undoAction() {
+        if (!undoStack.length) { showToast('Nada para desfazer.', 'warning'); return; }
+        redoStack.push(lastSnapshot);
+        applySnapshot(undoStack.pop());
+        schedulePersist();
+        renderAll();
+        renderDrawerNotes();
+        showToast('Alteração desfeita.');
+      }
+
+      function redoAction() {
+        if (!redoStack.length) { showToast('Nada para refazer.', 'warning'); return; }
+        undoStack.push(lastSnapshot);
+        applySnapshot(redoStack.pop());
+        schedulePersist();
+        renderAll();
+        renderDrawerNotes();
+        showToast('Alteração refeita.');
+      }
+
+      function updateUndoButtons() {
+        const u = document.getElementById('undo-btn');
+        const r = document.getElementById('redo-btn');
+        if (u) u.disabled = !undoStack.length;
+        if (r) r.disabled = !redoStack.length;
+      }
+
+      // =======================================================================
+      // MOTOR DE GENERACIÓN AUTOMÁTICA 5x2 (REGLAS CLT)
+      // =======================================================================
+      function generateWeekSchedule(mondayDate, silent = false) {
+        const weekKey = formatDateISO(mondayDate);
+        const weekNum = getWeekNumber(mondayDate);
+        const activeEmps = state.employees.filter(e => e.active);
+        const weekData = {};
+
+        // Inicializar todos los días como WORK con su horario base
+        activeEmps.forEach(emp => {
+          weekData[emp.id] = Array.from({ length: 7 }, () => ({
+            status: 'WORK',
+            start: emp.start,
+            end: emp.end,
+            noInterval: !!emp.noIntervalDefault,
+            note: ''
+          }));
+        });
+
+        // Contador de cuántas personas están de FOLGA cada día (0=Lun .. 6=Dom)
+        const offCountByDay = [0, 0, 0, 0, 0, 0, 0];
+        const confiterasOffByDay = [0, 0, 0, 0, 0, 0, 0];
+
+        // PASO 1: Regla de Domingos (Art. 386 CLT)
+        // Mujeres: 1 domingo sí, 1 no (paridad de semana vs sundayGroup)
+        // Hombres: 1 domingo al mes (weekNum % 4 === sundayGroup % 4)
+        activeEmps.forEach(emp => {
+          const isFemaleSundayOff = emp.gender === 'F' && ((weekNum + (emp.sundayGroup || 0)) % 2 === 0);
+          const isMaleSundayOff = emp.gender === 'M' && ((weekNum % 4) === ((emp.sundayGroup || 0) % 4));
+
+          if (isFemaleSundayOff || isMaleSundayOff) {
+            // Verificar regla crítica: no dos confiteras libres el mismo domingo
+            if (emp.role === 'Confitera' && confiterasOffByDay[6] >= 1) {
+              // Evitar choque de confiteras en domingo
+              return;
+            }
+            weekData[emp.id][6] = { status: 'FOLGA', start: '', end: '', noInterval: false, note: 'DSR Domingo CLT' };
+            offCountByDay[6]++;
+            if (emp.role === 'Confitera') confiterasOffByDay[6]++;
+          }
+        });
+
+        // PASO 2: Completar hasta exactamente 2 FOLGAS por empleado (Escala 5x2)
+        // Repartimos de Lunes a Sábado buscando minimizar solapamientos y evitar choques de rol
+        const maxOffPerDay = Math.max(2, Math.ceil((activeEmps.length * 2) / 7));
+
+        activeEmps.forEach((emp, empIdx) => {
+          let currentOffs = weekData[emp.id].filter(d => d.status === 'FOLGA').length;
+
+          // Orden preferencial de días (rotado por semana y empleado para alternancia real)
+          const candidateDays = [0, 1, 2, 3, 4, 5].sort((a, b) => {
+            // Priorizar días con menos gente libre
+            if (offCountByDay[a] !== offCountByDay[b]) return offCountByDay[a] - offCountByDay[b];
+            // Desempate determinista rotativo
+            return ((a + weekNum + empIdx) % 6) - ((b + weekNum + empIdx) % 6);
+          });
+
+          for (const dayIdx of candidateDays) {
+            if (currentOffs >= 2) break;
+            if (weekData[emp.id][dayIdx].status === 'FOLGA') continue;
+
+            // Regla R5: Nunca dos confiteras libres el mismo día
+            if (emp.role === 'Confitera' && confiterasOffByDay[dayIdx] >= 1) continue;
+
+            // Evitar sobrepasar límite de gente libre el mismo día
+            if (offCountByDay[dayIdx] >= maxOffPerDay) continue;
+
+            // Preferir días alternados (no pegados) si ya tiene 1 franco, salvo que no quede otra opción
+            const prevIsOff = dayIdx > 0 && weekData[emp.id][dayIdx - 1].status === 'FOLGA';
+            const nextIsOff = dayIdx < 6 && weekData[emp.id][dayIdx + 1].status === 'FOLGA';
+            if ((prevIsOff || nextIsOff) && candidateDays.some(d => d !== dayIdx && offCountByDay[d] < maxOffPerDay && weekData[emp.id][d].status !== 'FOLGA')) {
+              continue;
+            }
+
+            weekData[emp.id][dayIdx] = { status: 'FOLGA', start: '', end: '', noInterval: false, note: 'Folga 5x2' };
+            offCountByDay[dayIdx]++;
+            if (emp.role === 'Confitera') confiterasOffByDay[dayIdx]++;
+            currentOffs++;
+          }
+
+          // Fallback de seguridad si no logró asignar los 2 francos por restricciones estrictas
+          for (let d = 0; d < 6 && currentOffs < 2; d++) {
+            if (weekData[emp.id][d].status !== 'FOLGA') {
+              if (emp.role === 'Confitera' && confiterasOffByDay[d] >= 1) continue;
+              weekData[emp.id][d] = { status: 'FOLGA', start: '', end: '', noInterval: false, note: 'Folga 5x2' };
+              offCountByDay[d]++;
+              if (emp.role === 'Confitera') confiterasOffByDay[d]++;
+              currentOffs++;
+            }
+          }
+        });
+
+        // PASO 3: Asignación Inteligente del Cobre-Folgas respetando 11h de interjornada (Art. 66)
+        const cobreFolgas = activeEmps.find(e => e.role === 'CobreFolgas');
+        if (cobreFolgas) {
+          for (let d = 0; d < 7; d++) {
+            const cell = weekData[cobreFolgas.id][d];
+            if (cell.status !== 'WORK') continue;
+
+            // Buscar quién está de franco hoy en turnos críticos (prioridad: Cierre 16-00, Tarde 14-22, Mañana 05-13)
+            const offToday = activeEmps.filter(e => e.id !== cobreFolgas.id && weekData[e.id][d].status === 'FOLGA');
+
+            // Verificar fin del turno del día anterior del cobre-folgas para respetar 11h
+            const prevCell = d > 0 ? weekData[cobreFolgas.id][d - 1] : null;
+            const prevWorked = prevCell && (prevCell.status === 'WORK' || prevCell.status === 'COVER');
+
+            let chosenCover = null;
+            for (const target of offToday) {
+              if (prevWorked) {
+                const rest = calcRestHours(prevCell.end, target.start);
+                if (rest < 11) continue; // Bloqueo automático Art. 66 CLT!
+              }
+              chosenCover = target;
+              break;
+            }
+
+            if (chosenCover) {
+              weekData[cobreFolgas.id][d] = {
+                status: 'COVER',
+                start: chosenCover.start,
+                end: chosenCover.end,
+                noInterval: false,
+                note: `Cobre ${chosenCover.name.split(' ')[0]}`
+              };
+            } else if (prevWorked && calcRestHours(prevCell.end, cobreFolgas.start) < 11) {
+              // Ajustar turno propio para no violar 11h
+              weekData[cobreFolgas.id][d] = {
+                status: 'WORK',
+                start: '16:00',
+                end: '00:00',
+                noInterval: false,
+                note: 'Fechamento (ajuste 11h)'
+              };
+            }
+          }
+        }
+
+        state.schedules[weekKey] = weekData;
+        saveState(silent);
+        return weekData;
+      }
+
+      function ensureCurrentWeekSchedule() {
+        return ensureWeek(state.currentWeekStart);
+      }
+
+      function ensureWeek(monday) {
+        const key = formatDateISO(monday);
+        if (!state.schedules[key]) {
+          generateWeekSchedule(monday, true);
+        } else {
+          // Asegurar que todos los empleados activos existan en la semana guardada
+          const activeEmps = state.employees.filter(e => e.active);
+          let changed = false;
+          activeEmps.forEach(emp => {
+            if (!state.schedules[key][emp.id]) {
+              state.schedules[key][emp.id] = Array.from({ length: 7 }, (_, i) => ({
+                status: (i === 1 || i === 4) ? 'FOLGA' : 'WORK',
+                start: (i === 1 || i === 4) ? '' : emp.start,
+                end: (i === 1 || i === 4) ? '' : emp.end,
+                noInterval: !!emp.noIntervalDefault,
+                note: (i === 1 || i === 4) ? 'Folga 5x2' : ''
+              }));
+              changed = true;
+            }
+          });
+          if (changed) saveState(true);
+        }
+        return state.schedules[key];
+      }
+
+      // =======================================================================
+      // AUDITORÍA LEGAL CLT EN TIEMPO REAL
+      // =======================================================================
+      function auditWeekSchedule(weekData) {
+        const alerts = [];
+        const activeEmps = state.employees.filter(e => e.active);
+        const cellErrors = {}; // "empId_dayIdx" -> mensaje
+
+        // 1. Verificar interjornada < 11h (Art. 66 CLT) y días trabajados > 5 (Escala 5x2)
+        activeEmps.forEach(emp => {
+          const days = weekData[emp.id] || [];
+          let workDays = 0;
+
+          for (let d = 0; d < 7; d++) {
+            const curr = days[d];
+            if (!curr) continue;
+            const isWorking = curr.status === 'WORK' || curr.status === 'COVER';
+            if (isWorking) workDays++;
+
+            if (d > 0 && isWorking) {
+              const prev = days[d - 1];
+              if (prev && (prev.status === 'WORK' || prev.status === 'COVER')) {
+                const rest = calcRestHours(prev.end, curr.start);
+                if (rest < 11) {
+                  const msg = `Interjornada CLT Art. 66: ${emp.name} tem apenas ${rest.toFixed(1)}h de descanso entre ${DAY_NAMES[d - 1]} (${prev.end}) e ${DAY_NAMES[d]} (${curr.start}). Mínimo legal: 11h.`;
+                  alerts.push({ level: 'danger', msg });
+                  cellErrors[`${emp.id}_${d}`] = `Só ${rest.toFixed(1)}h de descanso (<11h)`;
+                }
+              }
+            }
+          }
+
+          if (workDays > 5) {
+            alerts.push({ level: 'warning', msg: `Escala 5x2: ${emp.name} tem ${workDays} dias de trabalho nesta semana (faltam ${workDays - 5} folga/s).` });
+          }
+        });
+
+        // 2. Verificar choque de Confiteras y cobertura por día (mañana y cierre)
+        for (let d = 0; d < 7; d++) {
+          const confiterasWorking = activeEmps.filter(e => e.role === 'Confitera' && weekData[e.id] && (weekData[e.id][d].status === 'WORK' || weekData[e.id][d].status === 'COVER'));
+          const totalConfiteras = activeEmps.filter(e => e.role === 'Confitera').length;
+
+          if (totalConfiteras >= 2 && confiterasWorking.length === 0) {
+            alerts.push({ level: 'danger', msg: `Produção descoberta (${DAY_NAMES[d]}): nenhuma confeiteira trabalhando na abertura às 05:00.` });
+          }
+
+          // Verificar cobertura de cierre hasta 00:00
+          const hasClosing = activeEmps.some(e => {
+            const c = weekData[e.id] && weekData[e.id][d];
+            return c && (c.status === 'WORK' || c.status === 'COVER') && timeToMin(c.end, true) >= 1380; // >= 23:00
+          });
+          if (!hasClosing) {
+            alerts.push({ level: 'warning', msg: `Lacuna no Fechamento (${DAY_NAMES[d]}): ninguém cobrindo das 22:00 às 00:00. Ative os novos ingressos ou escale o Cobre-Folgas.` });
+          }
+        }
+
+        return { alerts, cellErrors };
+      }
+
+      // =======================================================================
+      // RENDERIZADO DE LA INTERFAZ
+      // =======================================================================
+      function renderAll() {
+        const weekData = ensureCurrentWeekSchedule();
+        const audit = auditWeekSchedule(weekData);
+        renderKPIs(weekData, audit);
+        renderScheduleTable(weekData, audit);
+        renderAuditPanel(audit);
+        renderMonthView();
+        renderMonthCards();
+        updateUndoButtons();
+        renderAssistantSelects();
+        renderAssistantEvaluation();
+        renderBankTab(weekData);
+        renderTeamAndHolidays();
+        updateTabStyles();
+      }
+
+      // =======================================================================
+      // VISTA 30 DÍAS
+      // =======================================================================
+      const RANGE_DAYS = 30;
+
+      function shiftStyle(cell) {
+        if (cell.status === 'FOLGA') return { letter: 'F', cls: 'bg-sage-100 text-sage-700 border border-sage-200 hover:bg-sage-200', label: 'Folga' };
+        if (cell.status === 'ABSENT') return { letter: 'X', cls: 'bg-berry-600 text-white hover:bg-berry-700', label: 'Falta' };
+        const s = timeToMin(cell.start, false);
+        let kind;
+        if (s < 720) kind = { letter: 'M', cls: 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100', label: 'Manhã' };
+        else if (s < 900) kind = { letter: 'T', cls: 'bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100', label: 'Tarde' };
+        else kind = { letter: 'C', cls: 'bg-twilight-50 text-twilight-700 border border-twilight-200 hover:bg-twilight-100', label: 'Fechamento' };
+        if (cell.status === 'COVER') kind = { ...kind, cls: 'bg-pastry-100 text-pastry-900 border-2 border-purple-500 hover:bg-pastry-200', label: kind.label + ' (cobrindo)' };
+        return kind;
+      }
+
+      function renderMonthView() {
+        const table = document.getElementById('month-table');
+        if (!table) return;
+        const start = state.rangeStart;
+        const days = Array.from({ length: RANGE_DAYS }, (_, i) => addDays(start, i));
+        const last = days[RANGE_DAYS - 1];
+        const todayIso = formatDateISO(new Date());
+        const activeEmps = state.employees.filter(e => e.active);
+
+        document.getElementById('range-label').textContent =
+          `${start.getDate()} ${MONTH_NAMES[start.getMonth()]} – ${last.getDate()} ${MONTH_NAMES[last.getMonth()]} ${last.getFullYear()}`;
+
+        // Asegurar semanas y mapear cada día a su celda
+        const weekAudits = {};
+        const weeks = {};
+        days.forEach(d => {
+          const mon = getMonday(d);
+          const key = formatDateISO(mon);
+          if (!weeks[key]) { weeks[key] = ensureWeek(mon); }
+          if (!weekAudits[key]) weekAudits[key] = { mon, audit: auditWeekSchedule(weeks[key]) };
+        });
+        const cellOf = (emp, d) => {
+          const wk = weeks[formatDateISO(getMonday(d))];
+          const idx = (d.getDay() + 6) % 7;
+          return wk && wk[emp.id] ? wk[emp.id][idx] : null;
+        };
+        const holOf = d => state.holidays.find(h => h.date === formatDateISO(d));
+
+        // Cabecera
+        const head = `
+          <thead class="bg-pastry-100/80 text-pastry-600">
+            <tr>
+              <th class="px-3 py-2 text-xs font-bold sticky left-0 bg-pastry-100 z-10 border-r border-pastry-200 min-w-[150px]">Pessoa</th>
+              ${days.map(d => {
+                const wd = (d.getDay() + 6) % 7;
+                const hol = holOf(d);
+                const isToday = formatDateISO(d) === todayIso;
+                return `<th class="px-0 py-1.5 text-center w-[42px] min-w-[42px] ${wd === 0 ? 'border-l-2 border-pastry-400' : 'border-l border-pastry-200/70'} ${wd >= 5 ? 'bg-pastry-50' : ''}" title="${hol ? hol.name : ''}">
+                  <div class="text-[9px] uppercase font-semibold ${wd === 6 ? 'text-berry-500' : 'text-pastry-400'}">${DAY_NAMES[wd]}</div>
+                  <div class="text-xs font-extrabold ${isToday ? 'inline-block bg-pastry-500 text-pastry-950 rounded-md px-1' : 'text-pastry-800'}">${d.getDate()}</div>
+                  <div class="text-[9px] h-3 ${hol ? 'text-berry-500' : 'text-pastry-300'}">${hol ? '★' : (d.getDate() === 1 || d === days[0] ? MONTH_NAMES[d.getMonth()] : '')}</div>
+                </th>`;
+              }).join('')}
+              <th class="px-2 py-2 text-[10px] font-bold text-center border-l-2 border-pastry-400 bg-pastry-100 min-w-[56px]">Trab.</th>
+              <th class="px-2 py-2 text-[10px] font-bold text-center bg-pastry-100 min-w-[56px]">Folgas</th>
+              <th class="px-2 py-2 text-[10px] font-bold text-center bg-pastry-100 min-w-[60px]">Dom. livres</th>
+              <th class="px-2 py-2 text-[10px] font-bold text-center bg-pastry-100 min-w-[64px]">Not. CLT</th>
+            </tr>
+          </thead>`;
+
+        // Filas
+        const body = activeEmps.map(emp => {
+          let worked = 0, off = 0, sunOff = 0, night = 0;
+          const cells = days.map(d => {
+            const wd = (d.getDay() + 6) % 7;
+            const c = cellOf(emp, d);
+            const sep = wd === 0 ? 'border-l-2 border-pastry-400' : 'border-l border-pastry-100';
+            if (!c) return `<td class="${sep}"></td>`;
+            const st = shiftStyle(c);
+            const isWork = c.status === 'WORK' || c.status === 'COVER';
+            if (isWork) { worked++; night += calcNightMinutes(c.start, c.end).cltReducedNightMin; }
+            if (c.status === 'FOLGA') { off++; if (wd === 6) sunOff++; }
+            const hol = holOf(d);
+            const title = `${emp.name} · ${DAY_NAMES[wd]} ${d.getDate()}/${d.getMonth() + 1}\n${st.label}${isWork ? ` ${c.start}–${c.end}` : ''}${c.noInterval ? '\nSem intervalo (Art. 71)' : ''}${c.note ? '\n' + c.note : ''}`;
+            return `<td class="p-0.5 ${sep} ${wd >= 5 ? 'bg-pastry-50/50' : ''} ${hol ? 'bg-berry-50' : ''}">
+              <button onclick="app.openCell30('${emp.id}','${formatDateISO(d)}')" title="${title.replace(/"/g, '&quot;')}"
+                class="w-[38px] h-[38px] rounded-lg flex flex-col items-center justify-center leading-none hover:scale-110 hover:shadow-md transition relative ${st.cls}">
+                <span class="text-[12px] font-extrabold">${st.letter}</span>
+                ${isWork ? `<span class="text-[8px] font-semibold opacity-80 mt-0.5">${c.start.slice(0, 2)}h</span>` : ''}
+                $1                ${notesFor(emp.id, formatDateISO(d)).length ? '<span class="absolute top-0 left-0.5 text-[8px] leading-none">📌</span>' : ''}
+              </button></td>`;
+          }).join('');
+          const roleCls = emp.role === 'Confitera' ? 'bg-pastry-100 text-pastry-800' : (emp.role === 'CobreFolgas' ? 'bg-purple-100 text-purple-800' : 'bg-pastry-100 text-pastry-600');
+          const expectedOff = Math.round(RANGE_DAYS * 2 / 7);
+          return `<tr class="border-t border-pastry-100 hover:bg-pastry-50/60">
+            <td class="px-3 py-1.5 sticky left-0 bg-white z-10 border-r border-pastry-200">
+              <div class="font-bold text-pastry-800 text-xs truncate max-w-[140px]">${emp.name}</div>
+              <span class="text-[9px] px-1.5 py-0.5 rounded-md font-semibold ${roleCls}">${roleLabel(emp.role)}</span>
+            </td>
+            ${cells}
+            <td class="text-center text-xs font-bold text-pastry-800 border-l-2 border-pastry-400">${worked}</td>
+            <td class="text-center text-xs font-bold ${Math.abs(off - expectedOff) > 1 ? 'text-berry-600' : 'text-sage-700'}">${off}</td>
+            <td class="text-center text-xs font-semibold text-pastry-700">${sunOff}</td>
+            <td class="text-center text-[11px] font-semibold text-twilight-700">${night > 0 ? formatMinutes(night, false) : '—'}</td>
+          </tr>`;
+        }).join('');
+
+        // Pie: cobertura de mañana y cierre
+        const coverRow = (label, test) => `<tr class="border-t border-pastry-100">
+          <td class="px-3 py-1 text-[11px] font-bold text-pastry-600 sticky left-0 bg-pastry-50 border-r border-pastry-200">${label}</td>
+          ${days.map(d => {
+            const wd = (d.getDay() + 6) % 7;
+            const n = activeEmps.filter(e => { const c = cellOf(e, d); return c && (c.status === 'WORK' || c.status === 'COVER') && test(c); }).length;
+            return `<td class="text-center text-[11px] font-bold py-1 ${wd === 0 ? 'border-l-2 border-pastry-400' : 'border-l border-pastry-100'} ${n === 0 ? 'bg-berry-200 text-berry-800' : (n === 1 ? 'bg-pastry-100 text-pastry-800' : 'text-pastry-600')}">${n}</td>`;
+          }).join('')}
+          <td colspan="4" class="border-l-2 border-pastry-400"></td></tr>`;
+        const foot = `<tfoot class="bg-pastry-50">
+          ${coverRow('☀ Manhã (05h)', c => timeToMin(c.start) < 720)}
+          ${coverRow('🌙 Fechamento (até 00h)', c => timeToMin(c.end, true) >= 1380)}
+        </tfoot>`;
+
+        table.innerHTML = head + `<tbody>${body}</tbody>` + foot;
+
+        // Auditoría del período (sin repetir mensajes)
+        const seen = new Set();
+        const items = [];
+        Object.values(weekAudits).sort((a, b) => a.mon - b.mon).forEach(({ mon, audit }) => {
+          audit.alerts.forEach(a => {
+            const msg = `Sem. ${mon.getDate()}/${mon.getMonth() + 1}: ${a.msg}`;
+            if (!seen.has(msg)) { seen.add(msg); items.push({ level: a.level, msg }); }
+          });
+        });
+        const dangers = items.filter(i => i.level === 'danger');
+        const warns = items.filter(i => i.level === 'warning');
+        const box = document.getElementById('month-audit');
+        if (items.length === 0) {
+          box.innerHTML = `<div class="rounded-2xl p-4 border bg-sage-50 border-sage-200 text-sage-900 flex items-center gap-3 no-print">
+            <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-check"></i></div>
+            <div><h3 class="text-sm font-bold">Os 30 dias cumprem as regras da CLT</h3><p class="text-xs text-sage-700">Descansos de 11h, 2 folgas por semana e cobertura de manhã e fechamento sem problemas.</p></div></div>`;
+        } else {
+          const tone = dangers.length ? 'bg-berry-50 border-berry-200 text-berry-900' : 'bg-pastry-50 border-pastry-200 text-pastry-900';
+          box.innerHTML = `<details class="rounded-2xl p-4 border ${tone} no-print" ${dangers.length ? 'open' : ''}>
+            <summary class="cursor-pointer text-sm font-bold flex items-center gap-2 flex-wrap">
+              <i class="fa-solid fa-triangle-exclamation"></i> Revisar nestes 30 dias:
+              ${dangers.length ? `<span class="px-2 py-0.5 rounded-full bg-berry-600 text-white text-xs">${dangers.length} crítica${dangers.length > 1 ? 's' : ''}</span>` : ''}
+              ${warns.length ? `<span class="px-2 py-0.5 rounded-full bg-pastry-500 text-pastry-950 text-xs">${warns.length} aviso${warns.length > 1 ? 's' : ''}</span>` : ''}
+              <span class="text-xs font-normal opacity-70">(toque para ver o detalhe)</span>
+            </summary>
+            <ul class="mt-3 space-y-1.5 text-xs max-h-56 overflow-y-auto">
+              ${[...dangers, ...warns].map(a => `<li class="flex items-start gap-2"><span class="mt-1 w-2 h-2 rounded-full shrink-0 ${a.level === 'danger' ? 'bg-berry-600' : 'bg-pastry-500'}"></span><span>${a.msg}</span></li>`).join('')}
+            </ul></details>`;
+        }
+      }
+
+      function renderKPIs(weekData, audit) {
+        const activeEmps = state.employees.filter(e => e.active);
+        const pendingEmps = state.employees.filter(e => !e.active);
+        const totalBankMin = activeEmps.reduce((acc, e) => acc + (e.bankMinutes || 0), 0);
+
+        // Calcular horas nocturnas semanales totales
+        let totalNightMin = 0;
+        activeEmps.forEach(emp => {
+          (weekData[emp.id] || []).forEach(c => {
+            if (c.status === 'WORK' || c.status === 'COVER') {
+              totalNightMin += calcNightMinutes(c.start, c.end).cltReducedNightMin;
+            }
+          });
+        });
+
+        const dangerCount = audit.alerts.filter(a => a.level === 'danger').length;
+        const warnCount = audit.alerts.filter(a => a.level === 'warning').length;
+
+        document.getElementById('kpi-bar').innerHTML = `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-pastry-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-pastry-500">Equipe Ativa</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-pastry-900 mt-0.5">${activeEmps.length} <span class="text-xs font-medium text-pastry-600">+${pendingEmps.length} a caminho</span></p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-pastry-100 text-pastry-700 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-pastry-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-pastry-500">Auditoria CLT</p>
+              <p class="text-xl sm:text-2xl font-extrabold mt-0.5 ${dangerCount > 0 ? 'text-berry-600' : (warnCount > 0 ? 'text-pastry-600' : 'text-sage-600')}">
+                ${dangerCount > 0 ? `${dangerCount} Crítica${dangerCount > 1 ? 's' : ''}` : (warnCount > 0 ? `${warnCount} Aviso${warnCount > 1 ? 's' : ''}` : '100% OK')}
+              </p>
+            </div>
+            <div class="w-10 h-10 rounded-xl ${dangerCount > 0 ? 'bg-berry-100 text-berry-600' : 'bg-sage-100 text-sage-600'} flex items-center justify-center">
+              <i class="fa-solid ${dangerCount > 0 ? 'fa-triangle-exclamation' : 'fa-scale-balanced'}"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-pastry-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-pastry-500">Banco de Horas Total</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-pastry-900 mt-0.5">${formatMinutes(totalBankMin)}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-pastry-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-pastry-500">Adic. Noturno (Sem)</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-twilight-700 mt-0.5">${formatMinutes(totalNightMin, false)}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-twilight-100 text-twilight-700 flex items-center justify-center"><i class="fa-solid fa-moon"></i></div>
+          </div>
+        `;
+      }
+
+      function renderAuditPanel(audit) {
+        const panel = document.getElementById('clt-audit-panel');
+        if (audit.alerts.length === 0) {
+          panel.className = 'rounded-2xl p-4 border bg-sage-50 border-sage-200 text-sage-900 flex items-center gap-3';
+          panel.innerHTML = `
+            <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold">Escala Auditada e Conforme a CLT</h3>
+              <p class="text-xs text-sage-700">Todas as interjornadas cumprem o mínimo de 11 horas (Art. 66), as folgas 5x2 estão equilibradas e a cobertura operacional está protegida.</p>
+            </div>
+          `;
+        } else {
+          const hasDanger = audit.alerts.some(a => a.level === 'danger');
+          panel.className = `rounded-2xl p-4 border ${hasDanger ? 'bg-berry-50 border-berry-200 text-berry-900' : 'bg-pastry-50 border-pastry-200 text-pastry-900'}`;
+          panel.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-shield-exclamation"></i> Alertas Operacionais e Legais CLT (${audit.alerts.length})
+              </h3>
+            </div>
+            <ul class="space-y-1.5 text-xs">
+              ${audit.alerts.map(a => `
+                <li class="flex items-start gap-2">
+                  <span class="mt-0.5 inline-block w-2 h-2 rounded-full shrink-0 ${a.level === 'danger' ? 'bg-berry-600' : 'bg-pastry-500'}"></span>
+                  <span>${a.msg}</span>
+                </li>
+              `).join('')}
+            </ul>
+          `;
+        }
+      }
+
+      function renderScheduleTable(weekData, audit) {
+        const monday = state.currentWeekStart;
+        const sunday = addDays(monday, 6);
+        const weekNum = getWeekNumber(monday);
+
+        document.getElementById('week-range-label').textContent =
+          `${monday.getDate()} ${MONTH_NAMES[monday.getMonth()]} – ${sunday.getDate()} ${MONTH_NAMES[sunday.getMonth()]} ${sunday.getFullYear()}`;
+        document.getElementById('week-cycle-label').textContent =
+          `Semana #${weekNum} · Ciclo de Domingos ${(weekNum % 2 === 0) ? 'Grupo A (Mulheres)' : 'Grupo B (Mulheres)'}`;
+
+        // Cabecera de días con detección de Feriados
+        const dayDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+        const dayHolidays = dayDates.map(d => {
+          const iso = formatDateISO(d);
+          return state.holidays.find(h => h.date === iso) || null;
+        });
+
+        document.getElementById('schedule-thead').innerHTML = `
+          <tr>
+            <th class="px-4 py-3 font-bold text-pastry-700 w-52 sticky left-0 bg-pastry-100 z-10 border-r border-pastry-200">Funcionário / Função</th>
+            ${dayDates.map((d, i) => {
+              const hol = dayHolidays[i];
+              const isToday = formatDateISO(d) === formatDateISO(new Date());
+              return `
+                <th class="px-2.5 py-3 text-center border-l border-pastry-200/70 ${i === 6 ? 'bg-pastry-50/70' : ''} ${isToday ? 'ring-2 ring-inset ring-pastry-400' : ''}">
+                  <div class="font-extrabold text-pastry-800">${DAY_NAMES[i]} ${d.getDate()}</div>
+                  ${hol ? `<div class="mt-1 inline-block px-1.5 py-0.5 rounded-md bg-berry-100 text-berry-700 text-[10px] font-bold truncate max-w-[110px]" title="${hol.name} (${hol.scope})">★ ${hol.name}</div>` : `<div class="text-[10px] text-pastry-400 font-normal">${MONTH_NAMES[d.getMonth()]}</div>`}
+                </th>
+              `;
+            }).join('')}
+          </tr>
+        `;
+
+        // Filas de empleados activos
+        const activeEmps = state.employees.filter(e => e.active);
+        document.getElementById('schedule-tbody').innerHTML = activeEmps.map(emp => {
+          const days = weekData[emp.id] || [];
+          const offCount = days.filter(d => d.status === 'FOLGA').length;
+
+          return `
+            <tr class="hover:bg-pastry-50/60 transition">
+              <td class="px-4 py-3 sticky left-0 bg-white z-10 border-r border-pastry-200">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-pastry-800 text-xs sm:text-sm">${emp.name}</div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${emp.role === 'Confitera' ? 'bg-pastry-100 text-pastry-800' : (emp.role === 'CobreFolgas' ? 'bg-purple-100 text-purple-800' : 'bg-pastry-100 text-pastry-600')}">${roleLabel(emp.role)}</span>
+                      <span class="text-[10px] text-pastry-400">${emp.gender === 'F' ? '♀ 1x1 Dom' : '♂ 1/mês Dom'}</span>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${offCount === 2 ? 'bg-sage-100 text-sage-700' : 'bg-berry-100 text-berry-700'}" title="Folgas nesta semana">${offCount}F</span>
+                </div>
+              </td>
+              ${days.map((cell, dayIdx) => {
+                const err = audit.cellErrors[`${emp.id}_${dayIdx}`];
+                const isHol = !!dayHolidays[dayIdx];
+                const night = (cell.status === 'WORK' || cell.status === 'COVER') ? calcNightMinutes(cell.start, cell.end).clockNightMin : 0;
+
+                let cellStyle = 'bg-white border-pastry-200 text-pastry-700 hover:border-pastry-400';
+                let content = '';
+
+                if (cell.status === 'FOLGA') {
+                  cellStyle = 'bg-sage-50 border-sage-200 text-sage-800 hover:bg-sage-100';
+                  content = `
+                    <div class="font-extrabold text-xs tracking-wide">FOLGA</div>
+                    <div class="text-[10px] text-sage-600 truncate">${cell.note || 'DSR 5x2'}</div>
+                  `;
+                } else if (cell.status === 'ABSENT') {
+                  cellStyle = 'bg-berry-50 border-berry-300 text-berry-800 hover:bg-berry-100';
+                  content = `
+                    <div class="font-extrabold text-xs"><i class="fa-solid fa-user-xmark"></i> FALTA</div>
+                    <div class="text-[10px] text-berry-600 truncate">${cell.note || 'Sem cobrir'}</div>
+                  `;
+                } else {
+                  if (err) {
+                    cellStyle = 'bg-berry-100 border-berry-500 text-berry-900 ring-1 ring-berry-500';
+                  } else if (cell.status === 'COVER') {
+                    cellStyle = 'bg-pastry-50 border-pastry-300 text-pastry-900 hover:bg-pastry-100';
+                  } else if (night > 0) {
+                    cellStyle = 'bg-twilight-50 border-twilight-200 text-twilight-900 hover:bg-twilight-100';
+                  }
+                  content = `
+                    <div class="font-bold text-xs">${cell.start} – ${cell.end}</div>
+                    <div class="flex items-center justify-center gap-1 mt-0.5 flex-wrap">
+                      ${night > 0 ? `<span class="text-[9px] px-1 rounded bg-twilight-200/80 text-twilight-800 font-bold" title="Adicional Noturno 20%"><i class="fa-solid fa-moon"></i> Not</span>` : ''}
+                      ${cell.noInterval ? `<span class="text-[9px] px-1 rounded bg-pastry-200/80 text-pastry-900 font-bold" title="Sem intervalo de 1h (Art. 71)">S/Int</span>` : ''}
+                      ${isHol ? `<span class="text-[9px] px-1 rounded bg-berry-200 text-berry-900 font-bold">100%</span>` : ''}
+                    </div>
+                    ${err ? `<div class="text-[9px] font-bold text-berry-700 mt-0.5 leading-tight">${err}</div>` : (cell.note ? `<div class="text-[10px] opacity-75 truncate mt-0.5">${cell.note}</div>` : '')}
+                  `;
+                }
+
+                return `
+                  <td class="p-1.5 border-l border-pastry-100 align-middle">
+                    <button onclick="app.openCellModal('${emp.id}', ${dayIdx})" class="w-full min-h-[60px] rounded-xl border p-1.5 text-center transition cursor-pointer flex flex-col justify-center ${cellStyle}">
+                      ${content}
+                    </button>
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+        }).join('');
+
+        // Pie de tabla: resumen de cobertura diaria
+        document.getElementById('schedule-tfoot').innerHTML = `
+          <tr>
+            <td class="px-4 py-2.5 font-bold text-pastry-600 sticky left-0 bg-pastry-50 border-r border-pastry-200">Cobertura Diária</td>
+            ${Array.from({ length: 7 }, (_, d) => {
+              const working = activeEmps.filter(e => weekData[e.id] && (weekData[e.id][d].status === 'WORK' || weekData[e.id][d].status === 'COVER')).length;
+              const off = activeEmps.filter(e => weekData[e.id] && weekData[e.id][d].status === 'FOLGA').length;
+              return `
+                <td class="px-2 py-2.5 text-center border-l border-pastry-200/70">
+                  <span class="font-bold text-pastry-800">${working} trab.</span> · <span class="text-sage-700 font-semibold">${off} folga</span>
+                </td>
+              `;
+            }).join('')}
+          </tr>
+        `;
+      }
+
+      // =======================================================================
+      // ASISTENTE INTELIGENTE DE IMPREVISTOS
+      // =======================================================================
+      function renderAssistantSelects() {
+        const empSelect = document.getElementById('assist-emp');
+        const daySelect = document.getElementById('assist-day');
+        const currentEmpVal = empSelect.value;
+        const currentDayVal = daySelect.value;
+
+        const activeEmps = state.employees.filter(e => e.active);
+        empSelect.innerHTML = activeEmps.map(e => `<option value="${e.id}">${e.name} (${roleLabel(e.role)})</option>`).join('');
+        if (currentEmpVal && activeEmps.some(e => e.id === currentEmpVal)) empSelect.value = currentEmpVal;
+
+        daySelect.innerHTML = DAY_NAMES.map((name, idx) => {
+          const d = addDays(state.currentWeekStart, idx);
+          return `<option value="${idx}">${name} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}</option>`;
+        }).join('');
+        if (currentDayVal !== '') daySelect.value = currentDayVal;
+      }
+
+      function renderAssistantEvaluation() {
+        const type = document.getElementById('assist-type').value;
+        const empId = document.getElementById('assist-emp').value;
+        const dayIdx = Number(document.getElementById('assist-day').value || 0);
+        const container = document.getElementById('assist-results');
+
+        const weekData = ensureCurrentWeekSchedule();
+        const emp = state.employees.find(e => e.id === empId);
+        if (!emp || !weekData[empId]) return;
+
+        const targetCell = weekData[empId][dayIdx];
+        const activeEmps = state.employees.filter(e => e.active && e.id !== empId);
+        const options = [];
+
+        if (type === 'ausencia') {
+          const neededStart = targetCell.start || emp.start;
+          const neededEnd = targetCell.end || emp.end;
+
+          // Buscar quién está de FOLGA ese día y cumple 11h de descanso
+          activeEmps.forEach(cand => {
+            const cCell = weekData[cand.id][dayIdx];
+            if (cCell.status === 'FOLGA') {
+              const prev = dayIdx > 0 ? weekData[cand.id][dayIdx - 1] : null;
+              const next = dayIdx < 6 ? weekData[cand.id][dayIdx + 1] : null;
+              const restBefore = (prev && (prev.status === 'WORK' || prev.status === 'COVER')) ? calcRestHours(prev.end, neededStart) : 24;
+              const restAfter = (next && (next.status === 'WORK' || next.status === 'COVER')) ? calcRestHours(neededEnd, next.start) : 24;
+              const legalOk = restBefore >= 11 && restAfter >= 11;
+
+              options.push({
+                priority: (cand.role === 'CobreFolgas' ? 1 : 2) + (legalOk ? 0 : 10),
+                title: `Acionar ${cand.name} (${roleLabel(cand.role)}) para cobrir ${neededStart}–${neededEnd}`,
+                badge: legalOk ? 'CLT OK (≥11h descanso)' : 'Alerta Interjornada (<11h)',
+                badgeColor: legalOk ? 'bg-sage-100 text-sage-800' : 'bg-berry-100 text-berry-800',
+                desc: `Estava de FOLGA em ${DAY_NAMES[dayIdx]}. Descanso anterior: ${restBefore.toFixed(1)}h · Posterior: ${restAfter.toFixed(1)}h. Será creditado 1 dia no Banco de Horas ou a folga será remanejada.`,
+                actionLabel: 'Aplicar Cobertura com 1 Clique',
+                onClick: `app.applyAssistantCover('${empId}', '${cand.id}', ${dayIdx}, '${neededStart}', '${neededEnd}')`
+              });
+            }
+          });
+
+          if (options.length === 0) {
+            options.push({
+              priority: 5,
+              title: `Registrar falta de ${emp.name} e dividir o turno com horas extras`,
+              badge: 'Sem folgas disponíveis hoje',
+              badgeColor: 'bg-pastry-100 text-pastry-800',
+              desc: `Ninguém está de FOLGA em ${DAY_NAMES[dayIdx]}. Você pode registrar a falta e estender 2h para dois colegas no Banco de Horas (limite legal: +2h/dia Art. 59 CLT).`,
+              actionLabel: 'Marcar Falta na Escala',
+              onClick: `app.applyAssistantAbsent('${empId}', ${dayIdx})`
+            });
+          }
+        } else if (type === 'cambio_folga') {
+          // Sugerir mejores días de la semana para mover la folga sin chocar roles
+          for (let d = 0; d < 7; d++) {
+            if (d === dayIdx) continue;
+            if (weekData[empId][d].status === 'FOLGA') continue;
+            const confiterasOff = state.employees.filter(e => e.active && e.role === 'Confitera' && weekData[e.id][d].status === 'FOLGA').length;
+            const totalOff = state.employees.filter(e => e.active && weekData[e.id][d].status === 'FOLGA').length;
+            if (emp.role === 'Confitera' && confiterasOff >= 1) continue;
+
+            options.push({
+              priority: totalOff,
+              title: `Mover FOLGA de ${emp.name} para ${DAY_NAMES[d]}`,
+              badge: `${totalOff} pessoa(s) de folga nesse dia`,
+              badgeColor: totalOff <= 1 ? 'bg-sage-100 text-sage-800' : 'bg-pastry-100 text-pastry-800',
+              desc: `Troca ${DAY_NAMES[dayIdx]} (passa a Trabalho ${emp.start}–${emp.end}) com ${DAY_NAMES[d]} (passa a FOLGA), mantendo a escala 5x2 sem sobrepor confeiteiras.`,
+              actionLabel: `Mudar Folga para ${DAY_NAMES[d]}`,
+              onClick: `app.applyAssistantSwapFolga('${empId}', ${dayIdx}, ${d})`
+            });
+          }
+        } else if (type === 'sin_intervalo') {
+          options.push({
+            priority: 1,
+            title: `Registrar jornada corrida sem intervalo de 1h (${emp.name} - ${DAY_NAMES[dayIdx]})`,
+            badge: 'Art. 71 CLT (+60 min)',
+            badgeColor: 'bg-pastry-100 text-pastry-800',
+            desc: `Marca a célula como "Sem Intervalo" e credita automaticamente +60 minutos no Banco de Horas de ${emp.name} para manter a rastreabilidade legal.`,
+            actionLabel: 'Registrar +60m no Banco e na Escala',
+            onClick: `app.applyAssistantNoInterval('${empId}', ${dayIdx})`
+          });
+        }
+
+        options.sort((a, b) => a.priority - b.priority);
+
+        container.innerHTML = options.slice(0, 4).map(opt => `
+          <div class="p-4 rounded-xl border border-pastry-200 bg-pastry-50/70 hover:border-pastry-400 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-pastry-800">${opt.title}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${opt.badgeColor}">${opt.badge}</span>
+              </div>
+              <p class="text-xs text-pastry-600 leading-relaxed">${opt.desc}</p>
+            </div>
+            <button onclick="${opt.onClick}" class="shrink-0 bg-pastry-900 hover:bg-pastry-500 hover:text-pastry-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+              ${opt.actionLabel}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // =======================================================================
+      // BANCO DE HORAS Y ADICIONAL NOCTURNO
+      // =======================================================================
+      function renderBankTab(weekData) {
+        const bankEmpSelect = document.getElementById('bank-emp');
+        const prevVal = bankEmpSelect.value;
+        bankEmpSelect.innerHTML = state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+        if (prevVal) bankEmpSelect.value = prevVal;
+
+        const dateInput = document.getElementById('bank-date');
+        if (!dateInput.value) dateInput.value = formatDateISO(new Date());
+
+        document.getElementById('banco-tbody').innerHTML = state.employees.map(emp => {
+          let nightClock = 0;
+          let nightCLT = 0;
+          (weekData[emp.id] || []).forEach(c => {
+            if (c.status === 'WORK' || c.status === 'COVER') {
+              const n = calcNightMinutes(c.start, c.end);
+              nightClock += n.clockNightMin;
+              nightCLT += n.cltReducedNightMin;
+            }
+          });
+
+          const bal = emp.bankMinutes || 0;
+          const balClass = bal > 300 ? 'text-pastry-600 font-extrabold' : (bal < 0 ? 'text-berry-600 font-bold' : 'text-sage-700 font-bold');
+
+          return `
+            <tr class="hover:bg-pastry-50">
+              <td class="px-4 py-3">
+                <div class="font-bold text-pastry-800">${emp.name}</div>
+                <div class="text-[11px] text-pastry-500">${roleLabel(emp.role)} · ${emp.active ? 'Ativo' : 'A caminho'}</div>
+              </td>
+              <td class="px-4 py-3 ${balClass}">${formatMinutes(bal)}</td>
+              <td class="px-4 py-3">
+                ${nightClock > 0 ? `<span class="text-xs font-semibold text-twilight-700">${formatMinutes(nightCLT, false)} CLT</span> <span class="text-[10px] text-pastry-400">(${formatMinutes(nightClock, false)} relógio)</span>` : '<span class="text-xs text-pastry-400">0h</span>'}
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${bal > 480 ? 'bg-pastry-100 text-pastry-800' : 'bg-sage-100 text-sage-700'}">
+                  ${bal > 480 ? 'Compensar logo' : 'No prazo (6m)'}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button onclick="app.quickCompensate('${emp.id}')" class="text-xs font-semibold text-sky-700 hover:underline">Compensar -1h</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Historial
+        const histEl = document.getElementById('banco-history');
+        if (state.bankLogs.length === 0) {
+          histEl.innerHTML = `<div class="p-6 text-center text-xs text-pastry-400">Nenhum movimento registrado ainda.</div>`;
+        } else {
+          histEl.innerHTML = [...state.bankLogs].reverse().slice(0, 20).map(log => {
+            const isPos = log.minutes >= 0;
+            return `
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-semibold text-pastry-800 text-xs sm:text-sm">${log.empName} <span class="text-xs font-normal text-pastry-400">· ${log.date}</span></div>
+                  <div class="text-xs text-pastry-500">${log.note || log.type}</div>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${isPos ? 'bg-sage-100 text-sage-700' : 'bg-berry-100 text-berry-700'}">
+                  ${formatMinutes(log.minutes)}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // =======================================================================
+      // EQUIPO (5+2) Y FERIADOS
+      // =======================================================================
+      function renderTeamAndHolidays() {
+        document.getElementById('team-list').innerHTML = state.employees.map(emp => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pastry-50/70 transition">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${emp.active ? 'bg-pastry-900 text-pastry-400' : 'bg-pastry-200 text-pastry-500'}">
+                ${emp.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-pastry-800 text-sm">${emp.name}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${emp.active ? 'bg-sage-100 text-sage-700' : 'bg-pastry-100 text-pastry-800'}">
+                    ${emp.active ? 'ATIVO' : 'A CAMINHO'}
+                  </span>
+                </div>
+                <div class="text-xs text-pastry-500 mt-0.5">
+                  ${roleLabel(emp.role)} · Turno base <strong>${emp.start}–${emp.end}</strong> · ${emp.gender === 'F' ? 'Mulher (Dom 1x1)' : 'Homem (Dom 1/mês)'}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button onclick="app.toggleEmployeeActive('${emp.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${emp.active ? 'border-pastry-300 text-pastry-600 hover:bg-pastry-100' : 'bg-sage-600 border-sage-600 text-white hover:bg-sage-700'}">
+                ${emp.active ? 'Pausar' : 'Ativar Ingresso'}
+              </button>
+              <button onclick="app.openEmployeeModal('${emp.id}')" class="p-2 rounded-xl bg-pastry-100 hover:bg-pastry-200 text-pastry-700 transition" title="Editar">
+                <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        const sortedHols = [...state.holidays].sort((a, b) => a.date.localeCompare(b.date));
+        document.getElementById('holidays-list').innerHTML = sortedHols.map((h, idx) => `
+          <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-pastry-50">
+            <div>
+              <div class="font-bold text-pastry-800 text-xs sm:text-sm">${h.name}</div>
+              <div class="text-xs text-pastry-500">${h.date} · <span class="font-semibold text-pastry-700">${h.scope}</span></div>
+            </div>
+            <button onclick="app.deleteHoliday('${h.date}', '${h.name.replace(/'/g, "\\'")}')" class="text-pastry-400 hover:text-berry-600 p-1.5 transition" title="Remover feriado">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function updateTabStyles() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.className = `tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
+            isActive ? 'bg-pastry-500 text-pastry-950 shadow-sm' : 'text-pastry-300 hover:bg-pastry-700/70 hover:text-white'
+          }`;
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`);
+        });
+      }
+
+      // =======================================================================
+      // TOASTS DE NOTIFICACIÓN
+      // =======================================================================
+      // =======================================================================
+      // UTILIDADES, NOTAS FIJADAS, TARJETAS MÓVILES Y BARRA DE COMANDOS
+      // =======================================================================
+      const normText = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const parseISO = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+      const shortDate = iso => { const [, m, d] = iso.split('-'); return `${d}/${m}`; };
+      const newId = prefix => prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+
+      function notesFor(empId, iso) {
+        return state.notes.filter(n => n.empId === empId && (n.date === iso || n.linkedDate === iso));
+      }
+
+      // ---- Evitar abrir o dia ao arrastar com o dedo (toque limpo = tap)
+      let pointerMoved = false, pdX = 0, pdY = 0;
+      function setupGlobalListeners() {
+        document.addEventListener('pointerdown', e => { pdX = e.clientX; pdY = e.clientY; pointerMoved = false; }, true);
+        document.addEventListener('pointermove', e => {
+          if (e.buttons || e.pointerType === 'touch') {
+            if (Math.hypot(e.clientX - pdX, e.clientY - pdY) > 8) pointerMoved = true;
+          }
+        }, true);
+        document.addEventListener('keydown', e => {
+          const tag = (e.target.tagName || '').toLowerCase();
+          if (['input', 'textarea', 'select'].includes(tag)) return;
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redoAction() : undoAction(); }
+          else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redoAction(); }
+          else if (e.key === 'Escape') { app.closeModal('cell-modal'); }
+        });
+        window.addEventListener('beforeunload', () => { if (saveTimer) persistNow(); });
+        window.addEventListener('pagehide', () => { if (saveTimer) persistNow(); });
+        setSaveIndicator(true);
+      }
+
+      // ---- Notas fijadas dentro de la gaveta del día
+      function renderDrawerNotes() {
+        const box = document.getElementById('drawer-notes');
+        if (!box || !state.editingCell) return;
+        const { empId, iso } = state.editingCell;
+        const list = notesFor(empId, iso);
+        const kinds = {
+          comp: ['bg-amber-50 border-amber-300 text-amber-900', 'fa-scale-balanced', 'Compensação'],
+          acordo: ['bg-sky-50 border-sky-300 text-sky-900', 'fa-handshake', 'Acordo'],
+          info: ['bg-pastry-50 border-pastry-200 text-pastry-900', 'fa-note-sticky', 'Anotação']
+        };
+        if (!list.length) {
+          box.innerHTML = '<p class="text-xs text-pastry-400">Nenhuma nota fixada neste dia.</p>';
+          return;
+        }
+        box.innerHTML = list.map(n => {
+          const k = kinds[n.kind] || kinds.info;
+          const done = n.status === 'compensado';
+          const when = n.linkedDate ? `${shortDate(n.date)} ⇄ ${shortDate(n.linkedDate)}` : shortDate(n.date);
+          return `
+            <div class="rounded-xl border p-3 ${k[0]} ${done ? 'opacity-70' : ''}">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide opacity-80">
+                <span><i class="fa-solid ${k[1]}"></i> ${k[2]} · ${when}</span>
+                <button onclick="app.deleteNote('${n.id}')" class="opacity-60 hover:opacity-100" title="Apagar nota"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+              <p class="text-xs mt-1.5 leading-snug ${done ? 'line-through' : ''}">${escapeHtml(n.text)}</p>
+              ${n.kind === 'comp' ? `<button onclick="app.toggleNote('${n.id}')" class="mt-2 text-[10px] font-bold px-2 py-1 rounded-lg ${done ? 'bg-sage-100 text-sage-700' : 'bg-white/70 border border-current'}">${done ? '✓ Compensado' : 'Pendente · marcar como compensado'}</button>` : ''}
+            </div>`;
+        }).join('');
+      }
+
+      // ---- Vista móvel: tarjetas por día con scroll magnético
+      function renderMonthCards() {
+        const box = document.getElementById('month-cards');
+        if (!box) return;
+        const prevScroll = box.scrollLeft;
+        const activeEmps = state.employees.filter(e => e.active);
+        const todayIso = formatDateISO(new Date());
+        box.innerHTML = Array.from({ length: RANGE_DAYS }, (_, i) => {
+          const d = addDays(state.rangeStart, i);
+          const iso = formatDateISO(d);
+          const wd = (d.getDay() + 6) % 7;
+          const wk = ensureWeek(getMonday(d));
+          const hol = state.holidays.find(h => h.date === iso);
+          const rows = activeEmps.map(emp => {
+            const c = wk[emp.id] ? wk[emp.id][wd] : null;
+            if (!c) return '';
+            const st = shiftStyle(c);
+            const isWork = c.status === 'WORK' || c.status === 'COVER';
+            const nn = notesFor(emp.id, iso).length;
+            return `
+              <button onclick="app.openCell30('${emp.id}','${iso}')" class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-pastry-50 active:scale-[.99] transition text-left">
+                <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${st.cls}"><span class="text-xs font-extrabold">${st.letter}</span></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-xs font-bold text-pastry-900 truncate">${emp.name}</span>
+                  <span class="block text-[11px] text-pastry-500">${isWork ? `${c.start}–${c.end}` : st.label}${c.status === 'COVER' ? ' · cobrindo' : ''}${c.noInterval && isWork ? ' · s/ intervalo' : ''}</span>
+                </span>
+                ${nn ? '<span class="text-xs">📌</span>' : ''}
+              </button>`;
+          }).join('');
+          return `
+            <article class="snap-center shrink-0 w-[88%] sm:w-[60%] bg-white rounded-2xl border ${iso === todayIso ? 'border-pastry-500 ring-2 ring-pastry-300' : 'border-pastry-200'} shadow-soft overflow-hidden">
+              <header class="px-4 py-2.5 ${wd >= 5 ? 'bg-pastry-100' : 'bg-pastry-50'} border-b border-pastry-100 flex items-center justify-between">
+                <div>
+                  <div class="font-serif font-bold text-pastry-900 text-base">${DAY_NAMES[wd]} ${d.getDate()} <span class="text-xs font-sans font-semibold text-pastry-500">${MONTH_NAMES[d.getMonth()]}</span></div>
+                  ${hol ? `<div class="text-[10px] font-bold text-berry-600">★ ${hol.name}</div>` : ''}
+                </div>
+                <span class="text-[10px] font-bold text-pastry-400">${i + 1}/${RANGE_DAYS}</span>
+              </header>
+              <div class="p-2 space-y-0.5">${rows}</div>
+            </article>`;
+        }).join('');
+        box.scrollLeft = prevScroll;
+      }
+
+      // =======================================================================
+      // BARRA DE COMANDOS INTELIGENTE (texto livre → acciones, con vista previa)
+      // =======================================================================
+      const SHIFT_PRESETS = { manha: ['05:00', '13:00'], tarde: ['14:00', '22:00'], fechamento: ['16:00', '00:00'] };
+      let cmdPending = null;
+
+      function resolveEmployee(t, forcedId) {
+        if (forcedId) {
+          const e = state.employees.find(x => x.id === forcedId);
+          return e ? { emp: e } : { none: true };
+        }
+        const at = t.match(/@([a-z0-9]+)/);
+        const cands = [];
+        state.employees.forEach(e => {
+          const base = normText(e.name.replace(/\(.*?\)/g, '')).trim();
+          const toks = base.split(/\s+/);
+          const keys = [base, base.replace(/[^a-z0-9 ]/g, '').trim(), toks[0]];
+          let best = 0;
+          keys.forEach(k => {
+            if (!k) return;
+            const re = new RegExp('(^|[^a-z0-9])@?' + escapeRe(k) + '(?![a-z0-9])');
+            if (re.test(t)) best = Math.max(best, k.length);
+          });
+          if (at && toks[0].startsWith(at[1])) best = Math.max(best, at[1].length);
+          if (best) cands.push({ e, score: best });
+        });
+        if (!cands.length) return { none: true };
+        const max = Math.max(...cands.map(c => c.score));
+        const top = cands.filter(c => c.score === max);
+        return top.length === 1 ? { emp: top[0].e } : { ambiguous: top.map(c => c.e) };
+      }
+
+      function parseCmdDates(t) {
+        const out = [];
+        const today = new Date();
+        const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const re = /(\d{1,2})\/(\d{1,2})|\bdias?\s+(\d{1,2})\b|\b(hoje)\b|\b(amanha)\b|\b(segunda|terca|quarta|quinta|sexta|sabado|domingo)\b/g;
+        let m;
+        while ((m = re.exec(t))) {
+          let date = null;
+          if (m[1]) {
+            date = new Date(base.getFullYear(), Number(m[2]) - 1, Number(m[1]));
+            if (date < addDays(state.rangeStart, -60)) date = new Date(base.getFullYear() + 1, Number(m[2]) - 1, Number(m[1]));
+          } else if (m[3]) {
+            const n = Number(m[3]);
+            for (let i = 0; i < 90; i++) { const c = addDays(state.rangeStart, i); if (c.getDate() === n) { date = c; break; } }
+          } else if (m[4]) date = base;
+          else if (m[5]) date = addDays(base, 1);
+          else if (m[6]) {
+            const idx = ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'].indexOf(m[6]);
+            for (let i = 0; i < 7; i++) { const c = addDays(base, i); if ((c.getDay() + 6) % 7 === idx) { date = c; break; } }
+          }
+          if (date && !isNaN(date)) out.push({ iso: formatDateISO(date), index: m.index });
+        }
+        return out;
+      }
+
+      function parseCmdShift(t) {
+        const m = t.match(/(\d{1,2})[:h](\d{2})?\s*(?:-|a|as|ate)\s*(\d{1,2})[:h](\d{2})?/);
+        if (m) {
+          const f = (h, mi) => String(h).padStart(2, '0') + ':' + (mi || '00');
+          return [f(m[1], m[2]), f(m[3], m[4])];
+        }
+        if (/\bmanha\b/.test(t)) return SHIFT_PRESETS.manha;
+        if (/\btarde\b/.test(t)) return SHIFT_PRESETS.tarde;
+        if (/\b(fechamento|noite|fecho)\b/.test(t)) return SHIFT_PRESETS.fechamento;
+        return null;
+      }
+
+      function parseCommand(text, forcedId) {
+        const t = normText(text).trim();
+        if (!t) return { error: 'Digite um comando. Ex: "Lucas folga dia 24, compensa dia 31 manhã".' };
+        const r = resolveEmployee(t, forcedId);
+        if (r.none) return { error: 'Não encontrei o funcionário. Use o nome (ou @nome) de alguém da equipe.' };
+        if (r.ambiguous) return { ambiguous: r.ambiguous };
+        const emp = r.emp;
+        if (!emp.active) return { error: `${emp.name} está "a caminho". Ative-o na aba Equipe antes.` };
+        const dates = parseCmdDates(t);
+        if (!dates.length) return { error: 'Não encontrei a data. Use "dia 24", "24/12", "amanhã" ou o dia da semana.' };
+
+        const first = emp.name.replace(/\(.*?\)/g, '').trim().split(/\s+/)[0];
+        const kwAbsent = /\b(falta|faltou|faltara|atestado|licenca)\b/.test(t);
+        const kwFolga = /\b(folga|folgar|folgara|folgou|folgas)\b/.test(t);
+        const kwWork = /\b(trabalha|trabalhar|trabalhara|cobre|cobrir|cobrira)\b/.test(t);
+        const sm = t.match(/\b(compens\w*|devolv\w*|repo\w*|em troca|pag(?:a|ando|ar))\b/);
+        const isSwap = /\btroc\w*/.test(t) && dates.length >= 2 && !sm;
+        const actions = [];
+        const notes = [];
+
+        if (sm) {
+          const A = dates.filter(d => d.index < sm.index);
+          const B = dates.filter(d => d.index >= sm.index);
+          if (!A.length || !B.length) return { error: 'Informe a data da folga e a data da compensação. Ex: "folga dia 24, compensa dia 31".' };
+          const tA = t.slice(0, sm.index);
+          const statusA = /\b(falta|faltou|atestado|licenca)\b/.test(tA) ? 'ABSENT' : 'FOLGA';
+          A.forEach(d => actions.push({ iso: d.iso, kind: statusA === 'ABSENT' ? 'absent' : 'folga', note: 'Compensa em ' + shortDate(B[0].iso) }));
+          const shift = parseCmdShift(t.slice(sm.index));
+          B.forEach(d => actions.push({ iso: d.iso, kind: 'cover', shift, note: 'Turno compensatório (de ' + shortDate(A[0].iso) + ')' }));
+          notes.push({
+            empId: emp.id, date: A[0].iso, linkedDate: B[0].iso, kind: 'comp', status: 'pendente',
+            text: `Acordo: ${first} ${statusA === 'ABSENT' ? 'faltou' : 'folga'} em ${shortDate(A[0].iso)}; compensa trabalhando em ${shortDate(B[0].iso)}.`
+          });
+        } else if (isSwap) {
+          actions.push({ iso: dates[0].iso, kind: 'work', note: 'Troca de folga' });
+          actions.push({ iso: dates[1].iso, kind: 'folga', note: 'Folga movida de ' + shortDate(dates[0].iso) });
+          notes.push({
+            empId: emp.id, date: dates[0].iso, linkedDate: dates[1].iso, kind: 'acordo', status: 'pendente',
+            text: `Troca de folga: ${first} trabalha em ${shortDate(dates[0].iso)} e folga em ${shortDate(dates[1].iso)}.`
+          });
+        } else if (kwAbsent || kwFolga || kwWork) {
+          const shift = parseCmdShift(t);
+          dates.forEach(d => actions.push({
+            iso: d.iso,
+            kind: kwAbsent ? 'absent' : (kwFolga ? 'folga' : 'cover'),
+            shift,
+            note: kwAbsent ? 'Falta (comando)' : (kwFolga ? 'Folga (comando)' : 'Turno extra (comando)')
+          }));
+        } else {
+          return { error: 'Não entendi a ação. Use: folga, falta, trabalha/cobre, troca ou compensa.' };
+        }
+        return { emp, actions, notes, text };
+      }
+
+      function cellLabel(c) {
+        if (!c) return '—';
+        if (c.status === 'FOLGA') return 'Folga';
+        if (c.status === 'ABSENT') return 'Falta';
+        return `${c.start}–${c.end}`;
+      }
+
+      function buildCmdRows(parsed) {
+        const emp = parsed.emp;
+        return parsed.actions.map(a => {
+          const d = parseISO(a.iso);
+          const idx = (d.getDay() + 6) % 7;
+          const wk = ensureWeek(getMonday(d));
+          const before = wk[emp.id] ? wk[emp.id][idx] : null;
+          let after;
+          if (a.kind === 'folga') after = { status: 'FOLGA', start: '', end: '', noInterval: false, note: a.note };
+          else if (a.kind === 'absent') after = { status: 'ABSENT', start: '', end: '', noInterval: false, note: a.note };
+          else if (a.kind === 'work') after = { status: 'WORK', start: emp.start, end: emp.end, noInterval: !!emp.noIntervalDefault, note: a.note };
+          else {
+            const keep = before && (before.status === 'WORK' || before.status === 'COVER');
+            const [s, e] = a.shift || (keep ? [before.start, before.end] : [emp.start, emp.end]);
+            after = { status: 'COVER', start: s, end: e, noInterval: false, note: a.note };
+          }
+          return { iso: a.iso, idx, wd: idx, before, after };
+        });
+      }
+
+      function runCommand(text, forcedId) {
+        const box = document.getElementById('cmd-preview');
+        cmdPending = null;
+        const parsed = parseCommand(text, forcedId);
+        box.classList.remove('hidden');
+        if (parsed.error) {
+          box.innerHTML = `<div class="fade-up rounded-xl border border-berry-200 bg-berry-50 text-berry-800 text-xs p-3 flex items-start gap-2"><i class="fa-solid fa-circle-exclamation mt-0.5"></i><span>${parsed.error}</span></div>`;
+          return;
+        }
+        if (parsed.ambiguous) {
+          box.innerHTML = `<div class="fade-up rounded-xl border border-pastry-200 bg-pastry-50 text-pastry-900 text-xs p-3">
+            <div class="font-bold mb-2">Qual deles você quer dizer?</div>
+            <div class="flex flex-wrap gap-2">${parsed.ambiguous.map(e => `<button onclick="app.cmdPick('${e.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-pastry-300 hover:bg-pastry-100 font-semibold transition">${e.name}</button>`).join('')}</div></div>`;
+          return;
+        }
+        const rows = buildCmdRows(parsed);
+        cmdPending = { parsed, rows };
+        const afterCls = { FOLGA: 'bg-sage-100 text-sage-700', ABSENT: 'bg-berry-100 text-berry-700', COVER: 'bg-pastry-100 text-pastry-900 ring-1 ring-purple-400', WORK: 'bg-sky-50 text-sky-800' };
+        box.innerHTML = `
+          <div class="fade-up rounded-xl border border-pastry-200 bg-pastry-50/60 p-3 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-pastry-500">Vista prévia · ${parsed.emp.name}</div>
+            ${rows.map(r => `
+              <div class="flex items-center gap-2 text-xs flex-wrap">
+                <span class="font-bold text-pastry-900 w-24 shrink-0">${DAY_NAMES[r.wd]} ${shortDate(r.iso)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-pastry-200 text-pastry-600">${cellLabel(r.before)}</span>
+                <i class="fa-solid fa-arrow-right text-pastry-400"></i>
+                <span class="px-2 py-0.5 rounded-md font-semibold ${afterCls[r.after.status]}">${cellLabel(r.after)}</span>
+                <span class="text-pastry-500">${r.after.note}</span>
+              </div>`).join('')}
+            ${parsed.notes.map(n => `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">📌 Nota fixada nos dois dias: ${escapeHtml(n.text)}</div>`).join('')}
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="app.cmdConfirm()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pastry-600 hover:bg-pastry-700 text-white shadow-btn transition active:scale-95"><i class="fa-solid fa-check"></i> Confirmar</button>
+              <button onclick="app.cmdCancel()" class="px-4 py-2 rounded-xl text-xs font-bold text-pastry-600 hover:bg-pastry-100 transition">Cancelar</button>
+              <span class="text-[10px] text-pastry-400 hidden sm:inline">Enter confirma · Esc cancela</span>
+            </div>
+          </div>`;
+      }
+
+      function confirmCommand() {
+        if (!cmdPending) return;
+        const { parsed, rows } = cmdPending;
+        const emp = parsed.emp;
+        rows.forEach(r => {
+          const wk = ensureWeek(getMonday(parseISO(r.iso)));
+          wk[emp.id][r.idx] = r.after;
+        });
+        parsed.notes.forEach(n => state.notes.push({ id: newId('note'), createdAt: new Date().toISOString(), ...n }));
+        saveState();
+        cmdPending = null;
+        document.getElementById('cmd-input').value = '';
+        document.getElementById('cmd-preview').classList.add('hidden');
+        renderAll();
+        showToast(`Escala de ${emp.name} atualizada${parsed.notes.length ? ' · nota fixada' : ''}.`);
+      }
+
+      function cancelCommand() {
+        cmdPending = null;
+        document.getElementById('cmd-preview').classList.add('hidden');
+      }
+
+      function suggestMentions() {
+        const input = document.getElementById('cmd-input');
+        const box = document.getElementById('cmd-suggest');
+        const m = input.value.match(/@([^\s@]*)$/);
+        if (!m) { box.classList.add('hidden'); box.classList.remove('flex'); return; }
+        const q = normText(m[1]);
+        const list = state.employees.filter(e => e.active && normText(e.name).startsWith(q));
+        if (!list.length) { box.classList.add('hidden'); box.classList.remove('flex'); return; }
+        box.innerHTML = list.map(e => {
+          const nm = e.name.replace(/\(.*?\)/g, '').trim();
+          return `<button onclick="app.cmdInsert(this.dataset.n)" data-n="${escapeHtml(nm)}" class="px-2.5 py-1 rounded-lg bg-pastry-100 hover:bg-pastry-200 text-pastry-800 text-xs font-semibold transition">@${escapeHtml(nm)}</button>`;
+        }).join('');
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-pastry-900 text-white border-sage-500',
+          warning: 'bg-pastry-500 text-pastry-950 border-pastry-700',
+          error: 'bg-berry-600 text-white border-berry-800'
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.success}`;
+        toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>`;
+        container.appendChild(toast);
+        setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4000);
+      }
+
+      // =======================================================================
+      // API PÚBLICA PARA EVENTOS DE LA INTERFAZ
+      // =======================================================================
+      window.app = {
+        switchTab(tab) {
+          state.activeTab = tab;
+          updateTabStyles();
+          renderAll();
+        },
+
+        // --- Desfazer / Refazer ---
+        undo() { undoAction(); },
+        redo() { redoAction(); },
+
+        // --- Barra de comandos ---
+        cmdRun(forcedId) { runCommand(document.getElementById('cmd-input').value, forcedId); },
+        cmdPick(id) { runCommand(document.getElementById('cmd-input').value, id); },
+        cmdConfirm() { confirmCommand(); },
+        cmdCancel() { cancelCommand(); },
+        cmdKey(e) {
+          if (e.key === 'Enter') { e.preventDefault(); cmdPending ? confirmCommand() : this.cmdRun(); }
+          else if (e.key === 'Escape') { cancelCommand(); }
+        },
+        cmdSuggest() { cmdPending = null; document.getElementById('cmd-preview').classList.add('hidden'); suggestMentions(); },
+        cmdInsert(name) {
+          const input = document.getElementById('cmd-input');
+          input.value = input.value.replace(/@[^\s@]*$/, '@' + name + ' ');
+          suggestMentions();
+          input.focus();
+        },
+        cmdExample(btn) {
+          const input = document.getElementById('cmd-input');
+          input.value = btn.textContent.trim();
+          input.focus();
+        },
+
+        // --- Notas fijadas / compensaciones ---
+        addNote() {
+          if (!state.editingCell) return;
+          const text = document.getElementById('note-text').value.trim();
+          if (!text) { showToast('Escreva o texto da nota.', 'warning'); return; }
+          state.notes.push({
+            id: newId('note'),
+            empId: state.editingCell.empId,
+            date: state.editingCell.iso,
+            linkedDate: document.getElementById('note-link').value || '',
+            kind: document.getElementById('note-kind').value,
+            status: 'pendente',
+            text,
+            createdAt: new Date().toISOString()
+          });
+          document.getElementById('note-text').value = '';
+          document.getElementById('note-link').value = '';
+          saveState();
+          renderDrawerNotes();
+          renderAll();
+          showToast('Nota fixada.');
+        },
+        toggleNote(id) {
+          const n = state.notes.find(x => x.id === id);
+          if (!n) return;
+          n.status = n.status === 'compensado' ? 'pendente' : 'compensado';
+          saveState();
+          renderDrawerNotes();
+        },
+        deleteNote(id) {
+          state.notes = state.notes.filter(x => x.id !== id);
+          saveState();
+          renderDrawerNotes();
+          renderAll();
+          showToast('Nota apagada. Use Desfazer se foi sem querer.', 'warning');
+        },
+
+        shiftRange(days) {
+          state.rangeStart = addDays(state.rangeStart, days);
+          renderAll();
+        },
+
+        goToday30() {
+          const t = new Date();
+          state.rangeStart = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+          renderAll();
+        },
+
+        regenerateRange() {
+          const seen = new Set();
+          for (let i = 0; i < RANGE_DAYS; i++) {
+            const mon = getMonday(addDays(state.rangeStart, i));
+            const k = formatDateISO(mon);
+            if (!seen.has(k)) { seen.add(k); generateWeekSchedule(mon); }
+          }
+          renderAll();
+          showToast('Escala de 30 dias recalculada com regras CLT.');
+        },
+
+        openCell30(empId, iso) {
+          if (pointerMoved) { pointerMoved = false; return; }
+          const [y, m, d] = iso.split('-').map(Number);
+          const date = new Date(y, m - 1, d);
+          state.currentWeekStart = getMonday(date);
+          this.openCellModal(empId, (date.getDay() + 6) % 7);
+        },
+
+        changeWeek(delta) {
+          state.currentWeekStart = addDays(state.currentWeekStart, delta * 7);
+          renderAll();
+        },
+
+        goToCurrentWeek() {
+          state.currentWeekStart = getMonday(new Date());
+          renderAll();
+        },
+
+        autoGenerateCurrentWeek() {
+          generateWeekSchedule(state.currentWeekStart);
+          renderAll();
+          showToast('Escala 5x2 recalculada com regras CLT e Cobre-Folgas.');
+        },
+
+        openImprevistoModal() {
+          state.activeTab = 'asistente';
+          renderAll();
+          showToast('Escolha quem faltou ou o que mudou para ver a melhor solução.', 'warning');
+        },
+
+        // --- Modal de Celda ---
+        openCellModal(empId, dayIdx) {
+          const weekData = ensureCurrentWeekSchedule();
+          const emp = state.employees.find(e => e.id === empId);
+          const cell = weekData[empId][dayIdx];
+          const dayDate = addDays(state.currentWeekStart, dayIdx);
+
+          state.editingCell = { empId, dayIdx, status: cell.status, iso: formatDateISO(dayDate) };
+
+          document.getElementById('cell-modal-title').textContent = `${emp.name} · ${DAY_NAMES[dayIdx]} ${dayDate.getDate()}/${dayDate.getMonth() + 1}`;
+          document.getElementById('cell-modal-sub').textContent = `${roleLabel(emp.role)} · Turno base ${emp.start}–${emp.end}`;
+          document.getElementById('cell-start').value = cell.start || emp.start;
+          document.getElementById('cell-end').value = cell.end || emp.end;
+          document.getElementById('cell-no-interval').checked = !!cell.noInterval;
+          document.getElementById('cell-note').value = cell.note || '';
+
+          this.setCellModalStatus(cell.status);
+          renderDrawerNotes();
+          const modal = document.getElementById('cell-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        setCellModalStatus(status) {
+          if (state.editingCell) state.editingCell.status = status;
+          document.querySelectorAll('.cell-status-btn').forEach(btn => {
+            const active = btn.dataset.status === status;
+            btn.className = `cell-status-btn py-2 px-3 rounded-xl border text-xs font-bold transition ${
+              active ? 'bg-pastry-900 text-white border-pastry-900' : 'bg-white text-pastry-600 border-pastry-200 hover:bg-pastry-50'
+            }`;
+          });
+          const showTimes = status === 'WORK' || status === 'COVER';
+          document.getElementById('cell-time-fields').classList.toggle('hidden', !showTimes);
+        },
+
+        saveCellModal() {
+          if (!state.editingCell) return;
+          const { empId, dayIdx, status } = state.editingCell;
+          const weekKey = formatDateISO(state.currentWeekStart);
+          const showTimes = status === 'WORK' || status === 'COVER';
+
+          state.schedules[weekKey][empId][dayIdx] = {
+            status,
+            start: showTimes ? document.getElementById('cell-start').value : '',
+            end: showTimes ? document.getElementById('cell-end').value : '',
+            noInterval: showTimes ? document.getElementById('cell-no-interval').checked : false,
+            note: document.getElementById('cell-note').value.trim()
+          };
+          saveState();
+          this.closeModal('cell-modal');
+          renderAll();
+          showToast('Turno atualizado e auditado.');
+        },
+
+        // --- Acciones del Asistente en 1 Clic ---
+        applyAssistantCover(absentEmpId, coverEmpId, dayIdx, start, end) {
+          const weekKey = formatDateISO(state.currentWeekStart);
+          const absentEmp = state.employees.find(e => e.id === absentEmpId);
+          const coverEmp = state.employees.find(e => e.id === coverEmpId);
+
+          state.schedules[weekKey][absentEmpId][dayIdx] = { status: 'ABSENT', start: '', end: '', noInterval: false, note: `Coberto por ${coverEmp.name.split(' ')[0]}` };
+          state.schedules[weekKey][coverEmpId][dayIdx] = { status: 'COVER', start, end, noInterval: false, note: `Cobre ${absentEmp.name.split(' ')[0]}` };
+
+          // Acreditar 8h (480 min) al banco del que cubrió en su folga
+          coverEmp.bankMinutes = (coverEmp.bankMinutes || 0) + 480;
+          state.bankLogs.push({
+            id: 'log_' + Date.now(),
+            date: formatDateISO(addDays(state.currentWeekStart, dayIdx)),
+            empId: coverEmp.id,
+            empName: coverEmp.name,
+            type: 'extra_100',
+            minutes: 480,
+            note: `Cobertura em dia de folga por ausência de ${absentEmp.name}`
+          });
+
+          saveState();
+          state.activeTab = 'escala';
+          renderAll();
+          showToast(`${coverEmp.name} escalado(a) para cobrir o turno (+8h no Banco de Horas).`);
+        },
+
+        applyAssistantAbsent(absentEmpId, dayIdx) {
+          const weekKey = formatDateISO(state.currentWeekStart);
+          state.schedules[weekKey][absentEmpId][dayIdx] = { status: 'ABSENT', start: '', end: '', noInterval: false, note: 'Ausência registrada' };
+          saveState();
+          state.activeTab = 'escala';
+          renderAll();
+          showToast('Ausência registrada na escala.', 'warning');
+        },
+
+        applyAssistantSwapFolga(empId, oldDayIdx, newDayIdx) {
+          const weekKey = formatDateISO(state.currentWeekStart);
+          const emp = state.employees.find(e => e.id === empId);
+          state.schedules[weekKey][empId][oldDayIdx] = { status: 'WORK', start: emp.start, end: emp.end, noInterval: !!emp.noIntervalDefault, note: 'Troca de folga' };
+          state.schedules[weekKey][empId][newDayIdx] = { status: 'FOLGA', start: '', end: '', noInterval: false, note: 'Folga movida' };
+          saveState();
+          state.activeTab = 'escala';
+          renderAll();
+          showToast(`Folga de ${emp.name} movida para ${DAY_NAMES[newDayIdx]}.`);
+        },
+
+        applyAssistantNoInterval(empId, dayIdx) {
+          const weekKey = formatDateISO(state.currentWeekStart);
+          const emp = state.employees.find(e => e.id === empId);
+          const cell = state.schedules[weekKey][empId][dayIdx];
+          cell.noInterval = true;
+          emp.bankMinutes = (emp.bankMinutes || 0) + 60;
+          state.bankLogs.push({
+            id: 'log_' + Date.now(),
+            date: formatDateISO(addDays(state.currentWeekStart, dayIdx)),
+            empId: emp.id,
+            empName: emp.name,
+            type: 'no_interval',
+            minutes: 60,
+            note: 'Jornada sem intervalo 1h (Art. 71 CLT)'
+          });
+          saveState();
+          state.activeTab = 'escala';
+          renderAll();
+          showToast(`+60m creditados a ${emp.name} por turno sem intervalo.`);
+        },
+
+        // --- Banco de Horas ---
+        handleBankSubmit(e) {
+          e.preventDefault();
+          const empId = document.getElementById('bank-emp').value;
+          const type = document.getElementById('bank-type').value;
+          let mins = parseInt(document.getElementById('bank-minutes').value, 10) || 0;
+          const date = document.getElementById('bank-date').value;
+          const note = document.getElementById('bank-note').value.trim();
+
+          const emp = state.employees.find(x => x.id === empId);
+          if (!emp) return;
+
+          if (type === 'extra_100') mins = mins * 2; // Feriado/Domingo doble
+          if (type === 'compensa' || type === 'atraso') mins = -Math.abs(mins);
+
+          emp.bankMinutes = (emp.bankMinutes || 0) + mins;
+          state.bankLogs.push({
+            id: 'log_' + Date.now(),
+            date,
+            empId: emp.id,
+            empName: emp.name,
+            type,
+            minutes: mins,
+            note: note || type
+          });
+
+          document.getElementById('bank-note').value = '';
+          saveState();
+          renderAll();
+          showToast(`Movimento registrado (${formatMinutes(mins)}) para ${emp.name}.`);
+        },
+
+        quickCompensate(empId) {
+          const emp = state.employees.find(x => x.id === empId);
+          if (!emp) return;
+          emp.bankMinutes = (emp.bankMinutes || 0) - 60;
+          state.bankLogs.push({
+            id: 'log_' + Date.now(),
+            date: formatDateISO(new Date()),
+            empId: emp.id,
+            empName: emp.name,
+            type: 'compensa',
+            minutes: -60,
+            note: 'Compensação rápida (-1h)'
+          });
+          saveState();
+          renderAll();
+          showToast(`Descontada 1h do Banco de Horas de ${emp.name}.`);
+        },
+
+        // --- Equipo y Feriados ---
+        toggleEmployeeActive(empId) {
+          const emp = state.employees.find(e => e.id === empId);
+          if (!emp) return;
+          emp.active = !emp.active;
+          generateWeekSchedule(state.currentWeekStart);
+          renderAll();
+          showToast(`${emp.name} agora está ${emp.active ? 'ACTIVO' : 'EM PAUSA'}. Escala recalculada.`);
+        },
+
+        openEmployeeModal(empId = null) {
+          const emp = empId ? state.employees.find(e => e.id === empId) : null;
+          document.getElementById('emp-modal-title').textContent = emp ? 'Editar Funcionário' : 'Novo Funcionário';
+          document.getElementById('emp-id').value = emp ? emp.id : '';
+          document.getElementById('emp-name').value = emp ? emp.name : '';
+          document.getElementById('emp-role').value = emp ? emp.role : 'Atencion';
+          document.getElementById('emp-gender').value = emp ? emp.gender : 'F';
+          document.getElementById('emp-start').value = emp ? emp.start : '16:00';
+          document.getElementById('emp-end').value = emp ? emp.end : '00:00';
+          document.getElementById('emp-active').checked = emp ? emp.active : true;
+
+          const modal = document.getElementById('emp-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        saveEmployeeModal(e) {
+          e.preventDefault();
+          const id = document.getElementById('emp-id').value;
+          const payload = {
+            name: document.getElementById('emp-name').value.trim(),
+            role: document.getElementById('emp-role').value,
+            gender: document.getElementById('emp-gender').value,
+            start: document.getElementById('emp-start').value,
+            end: document.getElementById('emp-end').value,
+            active: document.getElementById('emp-active').checked
+          };
+
+          if (id) {
+            const emp = state.employees.find(x => x.id === id);
+            if (emp) Object.assign(emp, payload);
+          } else {
+            state.employees.push({
+              id: 'emp_' + Date.now(),
+              ...payload,
+              bankMinutes: 0,
+              noIntervalDefault: false,
+              sundayGroup: state.employees.length % 4
+            });
+          }
+
+          saveState();
+          this.closeModal('emp-modal');
+          generateWeekSchedule(state.currentWeekStart);
+          renderAll();
+          showToast('Equipe salva e escala atualizada.');
+        },
+
+        openHolidayModal() {
+          const modal = document.getElementById('holiday-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        saveHolidayModal(e) {
+          e.preventDefault();
+          state.holidays.push({
+            date: document.getElementById('hol-date').value,
+            name: document.getElementById('hol-name').value.trim(),
+            scope: document.getElementById('hol-scope').value
+          });
+          saveState();
+          this.closeModal('holiday-modal');
+          renderAll();
+          showToast('Feriado adicionado ao calendário CLT.');
+        },
+
+        deleteHoliday(date, name) {
+          state.holidays = state.holidays.filter(h => !(h.date === date && h.name === name));
+          saveState();
+          renderAll();
+          showToast('Feriado removido.', 'warning');
+        },
+
+        // --- Respaldo y Exportación ---
+        openBackupModal() {
+          const modal = document.getElementById('backup-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        exportCSV() {
+          const weekKey = formatDateISO(state.currentWeekStart);
+          const weekData = ensureCurrentWeekSchedule();
+          const activeEmps = state.employees.filter(e => e.active);
+          const headers = ['Funcionário', 'Função', 'Gênero', ...DAY_NAMES.map((n, i) => `${n} ${formatDateISO(addDays(state.currentWeekStart, i))}`), 'Saldo Banco (min)', 'Min Noturnos CLT (Sem)'];
+          const rows = [headers.join(';')];
+
+          activeEmps.forEach(emp => {
+            let nightCLT = 0;
+            const dayCols = (weekData[emp.id] || []).map(c => {
+              if (c.status === 'FOLGA') return 'FOLGA';
+              if (c.status === 'ABSENT') return 'FALTA';
+              nightCLT += calcNightMinutes(c.start, c.end).cltReducedNightMin;
+              return `${c.start}-${c.end}${c.noInterval ? ' (S/Int)' : ''}`;
+            });
+            rows.push([emp.name, emp.role, emp.gender, ...dayCols, emp.bankMinutes || 0, nightCLT].join(';'));
+          });
+
+          const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Escala_Confeitaria_${weekKey}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Planilha CSV baixada para o contador.');
+        },
+
+        exportJSON() {
+          const blob = new Blob([JSON.stringify({
+            employees: state.employees,
+            holidays: state.holidays,
+            schedules: state.schedules,
+            bankLogs: state.bankLogs,
+            notes: state.notes
+          }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ConfeitaControl_Backup_${formatDateISO(new Date())}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON baixado.');
+        },
+
+        importJSON(e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const data = JSON.parse(ev.target.result);
+              if (!data.employees) throw new Error('Formato inválido');
+              state.employees = data.employees;
+              state.holidays = data.holidays || DEFAULT_HOLIDAYS;
+              state.schedules = data.schedules || {};
+              state.bankLogs = data.bankLogs || [];
+              state.notes = data.notes || [];
+              saveState();
+              this.closeModal('backup-modal');
+              renderAll();
+              showToast('Backup restaurado com sucesso.');
+            } catch (err) {
+              showToast('O arquivo JSON não é válido.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        },
+
+        resetDemoData() {
+          localStorage.removeItem(STORAGE_KEY);
+          loadState();
+          initHistory();
+          generateWeekSchedule(state.currentWeekStart);
+          this.closeModal('backup-modal');
+          renderAll();
+          showToast('Dados restaurados para a configuração inicial.', 'warning');
+        },
+
+        closeModal(id) {
+          const modal = document.getElementById(id);
+          if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        },
+
+        renderAssistantEvaluation
+      };
+
+      // =======================================================================
+      // INICIALIZACIÓN SEGURA AL CARGAR LA VENTANA
+      // =======================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          loadState();
+          initHistory();
+          setupGlobalListeners();
+          renderAll();
+        } catch (err) {
+          console.error('Error inicializando ConfeitaControl SC:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

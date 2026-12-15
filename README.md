@@ -1,0 +1,20 @@
+# ConfeitaControl SC — Escalas CLT 5x2 e Banco de Horas
+
+Sistema de escalas para confeitaria (Santa Catarina), em um único arquivo HTML. Funciona offline: os dados ficam salvos no próprio navegador, sem servidor.
+
+## Como baixar e usar
+
+1. Clique em **Code → Download ZIP** (ou baixe só o arquivo `confeitacontrol_sc_sistema_de_escalas_clt.html`).
+2. Descompacte e abra o arquivo no navegador (duplo clique). A primeira abertura precisa de internet para carregar fontes e estilos.
+3. Use **Backup → Baixar Cópia de Segurança (.JSON)** de vez em quando; se trocar de aparelho ou limpar o navegador, é só importar de volta.
+
+## O que tem
+
+- **Escala 30 dias**: grade por pessoa e dia (manhã, tarde, fechamento, folga, falta), com auditoria da CLT (interjornada de 11h, 2 folgas por semana, cobertura de abertura e fechamento). No celular vira cartões por dia.
+- **Barra de comandos**: escreva "Lucas folga dia 24, compensa dia 31 manhã" e confirme a prévia.
+- **Gaveta do dia**: notas fixadas e controle de compensações pendentes/compensadas.
+- **Salvamento automático** com Desfazer/Refazer (Ctrl+Z / Ctrl+Y).
+- **Banco de horas**, adicional noturno (hora reduzida de 52m30s), equipe e feriados de SC/Florianópolis.
+- Exportação em CSV para o contador.
+
+> Os nomes da equipe são exemplos. Edite-os na aba **Equipe**.
