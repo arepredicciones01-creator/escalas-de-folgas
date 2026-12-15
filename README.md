@@ -31,3 +31,7 @@ Abra o link do GitHub Pages no celular e instale como app:
 - **Android (Chrome)**: toque no menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
 
 Depois de instalado, abre em tela cheia, com ícone próprio, e funciona sem internet. Os dados ficam só naquele aparelho: use o **Backup** para passar de um aparelho para outro.
+
+## APK para Android
+
+O arquivo `Escalas-de-Folgas.apk` é gerado automaticamente (aba **Actions**) e publicado em **Releases → Escalas de Folgas (APK Android)**. Baixe, envie por WhatsApp (se bloquear, mande em .zip) e instale no Android permitindo "fontes desconhecidas". iPhone não instala APK: use o link do GitHub Pages.
