@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#1F0F06">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ConfeitaControl">
+  <meta name="apple-mobile-web-app-title" content="Escalas de Folgas">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <title>ConfeitaControl SC — Escalas CLT 5x2 & Banco de Horas</title>
+  <title>Escalas de Folgas</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -107,7 +107,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight flex items-center gap-2">
-            ConfeitaControl <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-pastry-500/20 text-pastry-300 border border-pastry-500/30">SC · CLT 5x2</span>
+            Escalas de Folgas <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-pastry-500/20 text-pastry-300 border border-pastry-500/30">SC · CLT 5x2</span>
           </h1>
           <p class="text-[11px] text-pastry-400 hidden sm:block">Operação 05:00–00:00 · Florianópolis / Santa Catarina · 100% Local (offline)</p>
         </div>
@@ -2618,7 +2618,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `ConfeitaControl_Backup_${formatDateISO(new Date())}.json`;
+          a.download = `Escalas_de_Folgas_Backup_${formatDateISO(new Date())}.json`;
           a.click();
           URL.revokeObjectURL(url);
           showToast('Backup JSON baixado.');
@@ -2687,6 +2687,7 @@
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     }
   </script>
 </body>

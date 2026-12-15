@@ -1,4 +1,4 @@
-# ConfeitaControl SC — Escalas CLT 5x2 e Banco de Horas
+# Escalas de Folgas — Escalas CLT 5x2 e Banco de Horas
 
 Sistema de escalas para confeitaria (Santa Catarina), em um único arquivo HTML. Funciona offline: os dados ficam salvos no próprio navegador, sem servidor.
 

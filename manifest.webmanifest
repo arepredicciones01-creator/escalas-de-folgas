@@ -1,6 +1,6 @@
 {
-  "name": "ConfeitaControl SC — Escalas CLT",
-  "short_name": "ConfeitaControl",
+  "name": "Escalas de Folgas",
+  "short_name": "Escalas de Folgas",
   "description": "Escalas 5x2, banco de horas e auditoria CLT para confeitaria.",
   "lang": "pt-BR",
   "start_url": "./index.html",
